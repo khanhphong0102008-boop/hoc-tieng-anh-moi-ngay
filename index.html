@@ -1059,136 +1059,151 @@ function getTopicLesson(topicOrPack) {
   const titleEn = isExcel ? (TOPIC_EN_MAP[topicOrPack.topic] || 'Daily Life') : topicOrPack.titleEn;
   const band = topicOrPack.band || 'A1';
   const words = topicOrPack.words || [];
-  const w0 = words[0]?.w || 'morning', m0 = words[0]?.vi || '';
-  const w1 = words[1]?.w || 'friend', m1 = words[1]?.vi || '';
-  const w2 = words[2]?.w || 'home', m2 = words[2]?.vi || '';
-  const w3 = words[3]?.w || 'good', m3 = words[3]?.vi || '';
+  const w0 = words[0]?.w || 'hometown', m0 = words[0]?.vi || 'quê hương';
+  const w1 = words[1]?.w || 'classmate', m1 = words[1]?.vi || 'bạn cùng lớp';
+
+  if (topicOrPack.id === 'a1-t1' || titleVi === 'Giới thiệu bản thân') {
+    return {
+      readSegments: [
+        { core: `Hello! My name is Mai.`, mod: '', conn: '' },
+        { core: `My hometown is Hue, and I live in Da Nang now.`, mod: '', conn: '' },
+        { core: `Linh is my classmate at school.`, mod: '', conn: '' },
+        { core: `We are friendly, and we often introduce new friends.`, mod: '', conn: 'add' },
+        { core: `Nice to meet you! Where are you from?`, mod: '', conn: '' }
+      ],
+      readVi: `Xin chào! Tên tôi là Mai. Quê hương của tôi là Huế, và bây giờ tôi sống ở Đà Nẵng. Linh là bạn cùng lớp của tôi ở trường. Chúng tôi rất thân thiện và thường giới thiệu những người bạn mới. Rất vui được gặp bạn! Bạn đến từ đâu?`,
+      readQuestions: [
+        { q: `Where is Mai's hometown?`, opts: ['Hue', 'Da Nang', 'Hanoi'], ans: 0, evIdx: 1, exp: 'Câu thứ 2 ghi rõ: "My hometown is Hue".' },
+        { q: `Who is Linh?`, opts: ["Mai's classmate", "Mai's sister", "Mai's teacher"], ans: 0, evIdx: 2, exp: '"Linh is my classmate at school."' },
+        { q: `What question does Mai ask at the end?`, opts: ['Where are you from?', 'How old are you?', 'What is your job?'], ans: 0, evIdx: 4, exp: 'Câu cuối: "Where are you from?"' }
+      ],
+      listenText: `Hi! I'm Mai. My hometown is Hue, and I'm a student. Where are you from? Hello Mai! I'm Ben, from Da Nang. I work in a small office. Nice to meet you!`,
+      dictationSentences: [
+        `My hometown is Hue, and I'm a student.`,
+        `I work in a small office.`,
+        `Where are you from?`
+      ],
+      listenQuestions: [
+        { q: `Where is Ben from?`, opts: ['Da Nang', 'Hue', 'Hanoi'], ans: 0, exp: 'Ben nói: "I\'m Ben, from Da Nang."' },
+        { q: `What does Ben do?`, opts: ['He works in a small office', 'He is a student', 'He is a doctor'], ans: 0, exp: '"I work in a small office."' }
+      ],
+      writeMinWords: 15,
+      writePrompt: `[A1 · Giới thiệu bản thân] Viết 4 câu ngắn giới thiệu tên, quê quán (hometown), nơi ở hiện tại và kết thúc bằng câu hỏi "Where are you from?".`,
+      speakPrompt: `[A1 · Giới thiệu bản thân] Nói khoảng 30 giây: chào hỏi, nêu tên, quê quán, một sở thích/công việc và hỏi lại "Where are you from?".`,
+      modelBasic: `Hello! My name is Linh. My hometown is Hue, and I live in Da Nang. Where are you from?`,
+      modelAdv: `Hi! I am Linh. I am from Hue, and I work in Da Nang. Nice to meet you—where are you from?`
+    };
+  }
+
+  if (topicOrPack.id === 'a1-t5' || titleVi === 'Công việc và nghề nghiệp') {
+    return {
+      readSegments: [
+        { core: `Hi, I am Nam.`, mod: '', conn: '' },
+        { core: `I am an engineer, and I work in a big office.`, mod: '', conn: '' },
+        { core: `My colleague Lan is very helpful.`, mod: '', conn: '' },
+        { core: `We wear a blue uniform on Mondays.`, mod: '', conn: '' },
+        { core: `What is your job, and where do you work?`, mod: '', conn: '' }
+      ],
+      readVi: `Chào bạn, tôi là Nam. Tôi là kỹ sư và làm việc tại một văn phòng lớn. Đồng nghiệp Lan của tôi rất hay giúp đỡ. Chúng tôi mặc đồng phục màu xanh vào thứ Hai. Nghề của bạn là gì và bạn làm việc ở đâu?`,
+      readQuestions: [
+        { q: `What is Nam's job?`, opts: ['An engineer', 'A teacher', 'A doctor'], ans: 0, evIdx: 1, exp: '"I am an engineer".' },
+        { q: `When do they wear a blue uniform?`, opts: ['On Mondays', 'On Sundays', 'Every Friday'], ans: 0, evIdx: 3, exp: '"We wear a blue uniform on Mondays."' }
+      ],
+      listenText: `Hello! I'm Nam. I'm an engineer and I work in an office. What do you do? Hi Nam, I'm Hoa. I'm a teacher at a primary school.`,
+      dictationSentences: [`I'm an engineer and I work in an office.`, `I'm a teacher at a primary school.`],
+      listenQuestions: [{ q: `What is Hoa's job?`, opts: ['A teacher', 'An engineer', 'A nurse'], ans: 0, exp: 'Hoa nói: "I\'m a teacher at a primary school."' }],
+      writeMinWords: 15,
+      writePrompt: `[A1 · Nghề nghiệp] Viết 3–4 câu giới thiệu nghề nghiệp, nơi làm việc của bạn và hỏi nghề của người đối diện.`,
+      speakPrompt: `[A1 · Nghề nghiệp] Nói 3 câu giới thiệu nghề nghiệp, nơi làm việc của bạn rồi hỏi "What do you do?".`,
+      modelBasic: `Hi! I am Nam. I am an engineer, and I work in an office. What do you do?`,
+      modelAdv: `Hello! My name is Nam. I work as an engineer in Da Nang. What is your job?`
+    };
+  }
+
+  const ex0 = words[0]?.exEn || `I learn "${w0}" every day.`;
+  const ex1 = words[1]?.exEn || `I also practise "${w1}".`;
 
   let readSegments, readVi, readQuestions, listenText, dictationSentences, listenQuestions, writeMinWords, writePrompt, speakPrompt, modelBasic, modelAdv;
-
   if (band === 'A1') {
-    // Authentic CEFR A1 (British Council / Cambridge Empower A1): 100% pure, simple everyday English
     readSegments = [
       { core: `Good morning! My name is Linh, and I live in Da Nang.`, mod: '', conn: '' },
-      { core: `Today I want to talk about ${titleEn.toLowerCase()}.`, mod: '', conn: '' },
-      { core: `Every day, I ${w0} early and meet my ${w1}.`, mod: '', conn: '' },
-      { core: `In the afternoon, we walk ${w2} together`, mod: 'along the quiet street', conn: '' },
-      { core: `because the weather is ${w3}.`, mod: '', conn: 'cause' },
-      { core: `Simple days like this make me very happy.`, mod: '', conn: '' }
+      { core: `${ex0}`, mod: '', conn: '' },
+      { core: `${ex1}`, mod: '', conn: 'add' },
+      { core: `I practise English for ten minutes every morning.`, mod: '', conn: '' },
+      { core: `It is easy, so I feel very happy.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Chào buổi sáng! Tôi tên là Linh và sống ở Đà Nẵng. Hôm nay tôi muốn nói về chủ đề ${titleVi.toLowerCase()}. Mỗi ngày tôi đều dậy sớm và gặp bạn mình. Buổi chiều chúng tôi đi bộ cùng nhau trên con phố yên tĩnh vì thời tiết rất dễ chịu. Những ngày đơn giản như vậy khiến tôi rất vui.`;
+    readVi = `Chào buổi sáng! Tôi tên là Linh và sống ở Đà Nẵng. (${ex0} ${ex1}). Tôi luyện tiếng Anh 10 phút mỗi sáng. Rất dễ nên tôi thấy vui.`;
     readQuestions = [
-      { q: `1. Where does Linh live?`, opts: ['In Da Nang', 'In Hanoi', 'In Hue'], ans: 0, evIdx: 0, exp: 'Câu đầu cho biết: "I live in Da Nang."' },
-      { q: `2. When do they walk together?`, opts: ['In the afternoon', 'At midnight', 'On Sunday only'], ans: 0, evIdx: 3, exp: '"In the afternoon, we walk ... together."' },
-      { q: `3. Vocabulary: What does "${w0}" mean?`, opts: [m0 || w0, 'ngủ muộn', 'mùa đông'], ans: 0, evIdx: 2, exp: `"${w0}" có nghĩa là "${m0}".` },
-      { q: `4. How does Linh feel about her day?`, opts: ['Very happy', 'Tired', 'Angry'], ans: 0, evIdx: 5, exp: 'Câu cuối: "make me very happy."' }
+      { q: `Where does Linh live?`, opts: ['In Da Nang', 'In Hanoi', 'In Hue'], ans: 0, evIdx: 0, exp: '"I live in Da Nang."' },
+      { q: `What does "${w0}" mean?`, opts: [m0 || w0, 'ngày hôm qua', 'bầu trời'], ans: 0, evIdx: 1, exp: `"${w0}" nghĩa là "${m0}".` },
+      { q: `How long does Linh practise English every morning?`, opts: ['Ten minutes', 'Two hours', 'Five hours'], ans: 0, evIdx: 3, exp: '"for ten minutes every morning."' }
     ];
-    listenText = `Hi, I'm Tom. On weekdays, I get up at seven. I have bread and tea for breakfast, then I take the bus to work. In the evening, I listen to music and relax at home.`;
-    dictationSentences = [
-      `Hi, I'm Tom, and I get up at seven.`,
-      `I take the bus to work.`,
-      `In the evening, I listen to music at home.`
-    ];
-    listenQuestions = [
-      { q: `1. How does Tom go to work?`, opts: ['By bus', 'By train', 'On foot'], ans: 0, exp: '"I take the bus to work."' },
-      { q: `2. What does he do in the evening?`, opts: ['Listens to music and relaxes', 'Cooks for ten people', 'Plays tennis'], ans: 0, exp: '"In the evening, I listen to music and relax at home."' }
-    ];
-    writeMinWords = 20;
-    writePrompt = `[A1] Viết 3–4 câu ngắn bằng tiếng Anh về chủ đề "${titleVi}" (${titleEn}), cố gắng dùng từ "${w0}" (${m0}).`;
-    speakPrompt = `[A1] Nói 3 câu đơn giản bằng tiếng Anh về một ngày bình thường của bạn, dùng "${w0}" hoặc "${w1}".`;
-    modelBasic = `Hello! I wake up at seven every day. I eat breakfast and go to work.`;
-    modelAdv = `Good morning! My name is An. I usually start my day at seven and walk to the café.`;
+    listenText = `Hello, I'm Mai. Every morning, I have breakfast at seven and walk to my class. I like learning simple English words with my friends.`;
+    dictationSentences = [`Every morning, I have breakfast at seven.`, `I like learning simple English words.`];
+    listenQuestions = [{ q: `What time does Mai have breakfast?`, opts: ['At seven', 'At nine', 'At ten'], ans: 0, exp: '"I have breakfast at seven."' }];
+    writeMinWords = 15;
+    writePrompt = `[A1 · ${titleVi}] Viết 3–4 câu ngắn dùng từ "${w0}" (${m0}) và kết thúc bằng 1 câu hỏi cho bạn mới.`;
+    speakPrompt = `[A1 · ${titleVi}] Nói 3 câu ngắn về chủ đề "${titleVi}" dùng "${w0}".`;
+    modelBasic = `Hi, I am An. ${ex0} What about you?`;
+    modelAdv = `Hello! My name is An. ${ex0} ${ex1}`;
   } else if (band === 'A2') {
-    // Authentic CEFR A2 (BBC Learning English / English File Elementary): Natural short story or conversation
     readSegments = [
       { core: `Last Saturday, Minh and his sister took a morning bus into the city centre`, mod: 'to shop for the weekend', conn: '' },
-      { core: `. On the way, they talked about ${titleEn.toLowerCase()}`, mod: 'while looking out the window', conn: '' },
-      { core: `. After they arrived, they visited a small bookshop opposite the park`, mod: '', conn: 'add' },
-      { core: `and bought two gifts for their parents.`, mod: '', conn: '' },
+      { core: `. ${ex0}`, mod: '', conn: '' },
+      { core: `${ex1}`, mod: '', conn: 'add' },
       { core: `However, it started to rain at noon,`, mod: '', conn: 'contrast' },
       { core: `so they stopped at a warm café for hot tea before going home.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Thứ Bảy tuần trước, Minh và em gái bắt xe buýt sáng vào trung tâm thành phố. Trên đường đi họ trò chuyện về ${titleVi.toLowerCase()}. Sau khi tới nơi, họ ghé hiệu sách nhỏ đối diện công viên và mua hai món quà cho bố mẹ. Tuy nhiên trời bắt đầu mưa lúc trưa nên họ ghé quán cà phê uống trà nóng trước khi về nhà.`;
+    readVi = `Thứ Bảy tuần trước, Minh và em gái đi xe buýt vào trung tâm. (${ex0} ${ex1}). Trời mưa lúc trưa nên họ ghé quán trà nóng.`;
     readQuestions = [
-      { q: `1. How did Minh and his sister travel to the city centre?`, opts: ['By bus', 'By train', 'By bicycle'], ans: 0, evIdx: 0, exp: '"took a morning bus into the city centre".' },
-      { q: `2. Where was the bookshop located?`, opts: ['Opposite the park', 'Inside the train station', 'Next to the airport'], ans: 0, evIdx: 2, exp: '"opposite the park".' },
-      { q: `3. Why did they stop at a café at noon?`, opts: ['Because it started to rain', 'Because they were lost', 'Because the bus broke down'], ans: 0, evIdx: 4, exp: '"it started to rain at noon, so they stopped at a warm café".' }
+      { q: `How did Minh and his sister travel to the city centre?`, opts: ['By bus', 'By train', 'By bicycle'], ans: 0, evIdx: 0, exp: '"took a morning bus".' },
+      { q: `Why did they stop at a café at noon?`, opts: ['Because it started to rain', 'Because they were lost', 'Because the bus broke down'], ans: 0, evIdx: 3, exp: '"it started to rain at noon".' }
     ];
-    listenText = `Excuse me, is the museum far from here? Not really. Walk straight past the bakery and turn left at the traffic lights. It is right next to the post office and takes about ten minutes on foot.`;
-    dictationSentences = [
-      `Walk straight past the bakery and turn left at the traffic lights.`,
-      `It is right next to the post office.`,
-      `It takes about ten minutes on foot.`
-    ];
-    listenQuestions = [
-      { q: `1. Where should the visitor turn left?`, opts: ['At the traffic lights', 'At the hotel', 'At the river'], ans: 0, exp: '"turn left at the traffic lights".' },
-      { q: `2. How long is the walk?`, opts: ['About ten minutes', 'Thirty minutes', 'One hour'], ans: 0, exp: '"takes about ten minutes on foot".' }
-    ];
-    writeMinWords = 40;
-    writePrompt = `[A2] Viết 4–5 câu (40–65 từ) kể về một trải nghiệm cuối tuần liên quan đến "${titleVi}" (${titleEn}).`;
-    speakPrompt = `[A2] Kể ngắn gọn trong 40 giây về lần gần nhất bạn làm gì đó liên quan đến "${titleVi}".`;
-    modelBasic = `Last weekend, I went to a quiet café with my classmate. We drank tea and talked about our plans.`;
-    modelAdv = `Last Saturday morning, I took the bus to town because I wanted to buy a birthday gift for my mother.`;
+    listenText = `Excuse me, is the museum far from here? Not really. Walk straight past the bakery and turn left at the traffic lights. It takes about ten minutes on foot.`;
+    dictationSentences = [`Walk straight past the bakery and turn left at the traffic lights.`, `It takes about ten minutes on foot.`];
+    listenQuestions = [{ q: `Where should the visitor turn left?`, opts: ['At the traffic lights', 'At the hotel', 'At the river'], ans: 0, exp: '"turn left at the traffic lights".' }];
+    writeMinWords = 35;
+    writePrompt = `[A2 · ${titleVi}] Viết 4–5 câu kể về một trải nghiệm cuối tuần liên quan đến "${titleVi}".`;
+    speakPrompt = `[A2 · ${titleVi}] Kể ngắn gọn trong 40 giây về chủ đề "${titleVi}".`;
+    modelBasic = `Last weekend, I practised "${w0}" with my classmate at a café.`;
+    modelAdv = `Last Saturday morning, I took the bus to town. ${ex0}`;
   } else if (band === 'B1') {
-    // Authentic CEFR B1 (VOA Learning English / Cambridge PET): Magazine-style lifestyle article
     readSegments = [
-      { core: `In recent years, many young professionals have reconsidered how they approach ${titleEn.toLowerCase()}`, mod: 'amid busier work schedules', conn: '' },
-      { core: `. Rather than making drastic changes overnight, behavioural coaches recommend starting with small, realistic steps`, mod: 'that fit naturally into an existing routine', conn: 'add' },
-      { core: `. For instance, dedicating just fifteen quiet minutes each morning can noticeably improve focus`, mod: 'without causing burnout', conn: 'add' },
-      { core: `. Nevertheless, consistency remains the hardest part`, mod: 'especially during stressful weeks', conn: 'contrast' },
-      { core: `, so tracking daily progress often keeps motivation alive.`, mod: '', conn: 'cause' }
+      { core: `In recent years, many young professionals have reconsidered their approach to ${titleEn.toLowerCase()}`, mod: 'amid busier schedules', conn: '' },
+      { core: `. ${ex0}`, mod: '', conn: 'add' },
+      { core: `Nevertheless, consistency remains challenging`, mod: 'especially during stressful weeks', conn: 'contrast' },
+      { core: `, so tracking daily progress keeps motivation alive.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Trong những năm gần đây, nhiều người trẻ đã cân nhắc lại cách tiếp cận ${titleVi.toLowerCase()} giữa lịch làm việc bận rộn. Thay vì thay đổi đột ngột, các chuyên gia khuyên nên bắt đầu bằng những bước nhỏ thực tế. Chẳng hạn, dành 15 phút yên tĩnh mỗi sáng giúp cải thiện sự tập trung rõ rệt mà không bị kiệt sức.`;
-    readQuestions = [
-      { q: `1. What do behavioural coaches recommend instead of drastic changes?`, opts: ['Small, realistic steps', 'Working twice as long', 'Skipping morning routines'], ans: 0, evIdx: 1, exp: '"starting with small, realistic steps".' },
-      { q: `2. True / False: Tracking daily progress helps maintain motivation.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 0, evIdx: 4, exp: 'TRUE — "tracking daily progress often keeps motivation alive."' }
-    ];
-    listenText = `I used to leave all my reading until Sunday night, when I was already exhausted. A colleague suggested doing one short exercise on my morning commute instead. Within three weeks, the habit felt completely natural.`;
-    dictationSentences = [
-      `I used to leave all my reading until Sunday night.`,
-      `A colleague suggested doing one short exercise on my morning commute.`,
-      `Within three weeks, the habit felt completely natural.`
-    ];
-    listenQuestions = [
-      { q: `1. Why did the old Sunday routine fail?`, opts: ['The speaker was already exhausted', 'The library was closed', 'The bus was too noisy'], ans: 0, exp: '"when I was already exhausted".' }
-    ];
+    readVi = `Những năm gần đây, nhiều người trẻ đã điều chỉnh cách tiếp cận ${titleVi.toLowerCase()}. (${ex0}). Tuy nhiên, duy trì sự đều đặn vẫn là thách thức lớn.`;
+    readQuestions = [{ q: `What helps keep motivation alive during stressful weeks?`, opts: ['Tracking daily progress', 'Skipping routines', 'Working longer hours'], ans: 0, evIdx: 3, exp: '"tracking daily progress keeps motivation alive."' }];
+    listenText = `I used to leave all my reading until Sunday night, when I was already exhausted. A colleague suggested doing one short exercise on my morning commute instead.`;
+    dictationSentences = [`I used to leave all my reading until Sunday night.`, `A colleague suggested doing one short exercise on my morning commute.`];
+    listenQuestions = [{ q: `Why did the old routine fail?`, opts: ['The speaker was already exhausted', 'The library was closed', 'The bus was noisy'], ans: 0, exp: '"when I was already exhausted".' }];
     writeMinWords = 100;
-    writePrompt = `[B1 · 100–140 từ] Viết một đoạn văn ngắn chia sẻ quan điểm của bạn về "${titleVi}" (${titleEn}) kèm 1 ví dụ thực tế.`;
+    writePrompt = `[B1 · 100–140 từ] Viết đoạn văn chia sẻ quan điểm về "${titleVi}" (${titleEn}).`;
     speakPrompt = `[B1 · Part 2] Trình bày trong 1 phút về trải nghiệm của bạn với "${titleVi}".`;
-    modelBasic = `Building a steady routine takes patience, but fifteen minutes each morning can make a clear difference over time.`;
-    modelAdv = `Although busy schedules often disrupt personal goals, pairing a short daily task with morning coffee makes consistency far more achievable.`;
+    modelBasic = `Building a steady routine takes patience, but fifteen minutes daily makes a clear difference.`;
+    modelAdv = `Although busy schedules disrupt personal goals, ${ex0}`;
   } else {
-    // Authentic CEFR B2-C2 (The Economist / Guardian / IELTS Academic Reading excerpt)
     readSegments = [
-      { core: `Public debates surrounding ${titleEn.toLowerCase()} frequently pit short-term convenience against long-term resilience`, mod: `in fast-growing urban economies`, conn: '' },
-      { core: `. Recent municipal trials indicate that targeted reforms yield measurable benefits`, mod: 'when accompanied by transparent public consultation', conn: 'add' },
-      { core: `. However, critics caution that poorly designed rules can displace costs onto vulnerable communities`, mod: 'who lack affordable alternatives', conn: 'contrast' },
-      { core: `. Consequently, researchers argue that empirical evaluation—rather than political slogans—must guide permanent policy.`, mod: '', conn: 'cause' }
+      { core: `Public debates surrounding ${titleEn.toLowerCase()} frequently pit short-term convenience against long-term resilience`, mod: `in urban economies`, conn: '' },
+      { core: `. ${ex0}`, mod: '', conn: 'add' },
+      { core: `However, critics caution that poorly designed rules can displace costs onto vulnerable communities`, mod: 'who lack alternatives', conn: 'contrast' },
+      { core: `. Consequently, empirical evaluation must guide permanent policy.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Các cuộc tranh luận công khai về ${titleVi.toLowerCase()} thường đặt sự tiện lợi ngắn hạn đối đầu với sức chống chịu dài hạn. Các thử nghiệm đô thị gần đây cho thấy cải cách có mục tiêu mang lại lợi ích đo lường được khi đi kèm tham vấn minh bạch.`;
-    readQuestions = [
-      { q: `1. When do targeted reforms produce measurable benefits according to the article?`, opts: ['When paired with transparent public consultation', 'When implemented without any trial', 'Only when costs are ignored'], ans: 0, evIdx: 1, exp: '"when accompanied by transparent public consultation".' },
-      { q: `2. TRUE / FALSE / NOT GIVEN: Critics believe poorly designed rules never affect vulnerable groups.`, opts: ['FALSE', 'TRUE', 'NOT GIVEN'], ans: 0, evIdx: 2, exp: 'FALSE — bài báo nêu rõ quy định kém có thể đẩy chi phí sang các nhóm dễ tổn thương.' }
-    ];
-    listenText = `While pilot schemes often generate encouraging headlines, their true test comes under ordinary commercial pressure. Without independent data collection, policymakers risk mistaking temporary novelty for lasting structural progress.`;
-    dictationSentences = [
-      `While pilot schemes often generate encouraging headlines, their true test comes under ordinary pressure.`,
-      `Without independent data collection, policymakers risk mistaking novelty for lasting progress.`
-    ];
-    listenQuestions = [
-      { q: `1. What is needed to avoid mistaking novelty for lasting progress?`, opts: ['Independent data collection', 'More encouraging headlines', 'Shorter trials'], ans: 0, exp: '"Without independent data collection..."' }
-    ];
+    readVi = `Các cuộc tranh luận về ${titleVi.toLowerCase()} thường đối chiếu tiện lợi ngắn hạn và sức chống chịu dài hạn. (${ex0}).`;
+    readQuestions = [{ q: `What must guide permanent policy according to the passage?`, opts: ['Empirical evaluation', 'Political slogans', 'Short-term convenience'], ans: 0, evIdx: 3, exp: '"empirical evaluation must guide permanent policy."' }];
+    listenText = `While pilot schemes generate encouraging headlines, their true test comes under ordinary commercial pressure. Independent data collection prevents mistaking novelty for lasting progress.`;
+    dictationSentences = [`While pilot schemes generate encouraging headlines, their true test comes under ordinary pressure.`, `Independent data collection prevents mistaking novelty for lasting progress.`];
+    listenQuestions = [{ q: `What prevents mistaking novelty for lasting progress?`, opts: ['Independent data collection', 'More headlines', 'Shorter trials'], ans: 0, exp: '"Independent data collection..."' }];
     writeMinWords = band === 'B2' ? 150 : 230;
-    writePrompt = `[${band} IELTS Task 2 · ${writeMinWords}+ từ] Phân tích 2 chiều về chủ đề "${titleVi}" (${titleEn}) và đưa ra quan điểm cá nhân.`;
-    speakPrompt = `[${band} IELTS Part 3] Thảo luận các đánh đổi và giải pháp dài hạn liên quan đến "${titleVi}".`;
-    modelBasic = `While policies on ${titleEn.toLowerCase()} offer clear benefits, authorities must evaluate their social impact carefully.`;
-    modelAdv = `Only by pairing innovation with empirical oversight can cities realise durable gains without marginalising vulnerable residents.`;
+    writePrompt = `[${band} IELTS Task 2 · ${writeMinWords}+ từ] Phân tích 2 chiều về "${titleVi}" (${titleEn}).`;
+    speakPrompt = `[${band} IELTS Part 3] Thảo luận các đánh đổi dài hạn về "${titleVi}".`;
+    modelBasic = `While policies on ${titleEn.toLowerCase()} offer benefits, authorities must evaluate social impacts carefully.`;
+    modelAdv = `Only by pairing innovation with empirical oversight can cities realise durable gains.`;
   }
 
-  return {
-    readSegments, readVi, readQuestions, listenText, dictationSentences, listenQuestions,
-    writePrompt, writeMinWords, speakPrompt, modelBasic, modelAdv
-  };
+  return { readSegments, readVi, readQuestions, listenText, dictationSentences, listenQuestions, writePrompt, writeMinWords, speakPrompt, modelBasic, modelAdv };
 }
 function getTenseEnriched(t) {
   const readQs = [...(t.readQs || [])];
@@ -1434,7 +1449,7 @@ const Store = {
     let { reps, interval, ef, lapses } = card;
     if (quality < 3) { reps = 0; interval = 1; lapses = (lapses || 0) + 1; }
     else {
-      interval = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(interval * ef);
+      interval = reps === 0 ? (quality === 5 ? 4 : quality === 4 ? 2 : 1) : reps === 1 ? 6 : Math.round(interval * ef);
       reps += 1;
       if (this.data.unknownWords[key] && quality >= 4) delete this.data.unknownWords[key];
     }
@@ -1447,8 +1462,9 @@ const Store = {
 
   previewSM2Interval(wordKey, quality) {
     const card = this.data.srs[wordKey.toLowerCase()] || { reps: 0, interval: 0, ef: 2.5 };
-    if (quality < 3) return 'Ôn lại + 1 ngày';
-    let interval = card.reps === 0 ? 1 : card.reps === 1 ? 6 : Math.round(card.interval * card.ef);
+    if (quality === 1) return 'Ôn lại ngay + 1 ngày';
+    if (card.reps === 0) return quality === 3 ? '1 ngày' : quality === 4 ? '2 ngày' : '4 ngày';
+    let interval = card.reps === 1 ? 6 : Math.round(card.interval * card.ef);
     if (quality === 3 && interval > 2) interval = Math.max(2, Math.round(interval * 0.8));
     if (quality === 5) interval = Math.round(interval * 1.25);
     return `${interval} ngày`;
@@ -1694,9 +1710,33 @@ const Analyzer = {
   analyzeWriting(text, minWords = 30, band = 'A1') {
     const clean = (text || '').trim(), words = clean.match(/[a-zA-Z'-]+/g) || [], wc = words.length;
     const connFound = COHESIVE_MARKERS.filter(m => new RegExp(`\\b${m.replace(/\s+/g, '\\s+')}\\b`, 'i').test(clean.toLowerCase()));
-    const traps = VI_MISTAKES.filter(m => m.pattern.test(clean)).map(m => m.tip);
-    const est = Math.max(2.0, (band === 'A1' ? 3.0 : band === 'A2' ? 4.0 : 5.5) + (wc >= minWords ? 0.5 : 0) + (connFound.length >= 1 ? 0.5 : 0) - (traps.length ? 0.5 : 0));
-    return { wc, connFound, traps, estLabel: `${band} (~IELTS ${est.toFixed(1)})` };
+    const traps = [...VI_MISTAKES.filter(m => m.pattern.test(clean)).map(m => m.tip)];
+
+    const svaChecks = [
+      { re: /\bMy name are\b/i, msg: 'Lỗi hòa hợp chủ-vị: "My name are" -> sửa thành "My name is" (chủ ngữ "My name" là số ít).' },
+      { re: /\bI (lives|works|likes|goes|studies|plays|eats|drinks|wants|needs)\b/i, msg: 'Lỗi chia động từ ngôi I: "I + V-s" -> bỏ "-s/-es" (ví dụ: "I live", không phải "I lives").' },
+      { re: /\b(My hometown|My house|My school|My friend|My sister|My brother|He|She|It|This|That) are\b/i, msg: 'Lỗi hòa hợp chủ-vị số ít: dùng "is", không dùng "are" (ví dụ: "My hometown is small").' },
+      { re: /\b(He|She|It) (live|work|like|go|study|have)\b/i, msg: 'Chủ ngữ ngôi thứ 3 số ít (He/She/It) ở hiện tại đơn phải thêm "-s/-es" (hoặc "has").' }
+    ];
+    svaChecks.forEach(c => {
+      const m = clean.match(c.re);
+      if (m) traps.push(`Phát hiện "${m[0]}": ${c.msg}`);
+    });
+
+    const isBasic = band === 'A1' || band === 'A2';
+    const hasErrors = traps.length > 0;
+    let estLabel = '';
+    if (isBasic) {
+      estLabel = hasErrors
+        ? `Cần sửa ${traps.length} lỗi ngữ pháp (${wc} từ)`
+        : wc >= minWords
+          ? `Đạt chuẩn ${band} (${wc} từ · Đủ ý)`
+          : `Đúng ngữ pháp (${wc}/${minWords} từ — viết thêm 1–2 câu nữa)`;
+    } else {
+      const est = Math.max(4.5, 5.5 + (wc >= minWords ? 0.5 : 0) + (connFound.length >= 2 ? 0.5 : 0) - (traps.length * 0.5));
+      estLabel = hasErrors ? `Band ~${est.toFixed(1)} (Cần sửa ${traps.length} lỗi)` : `Band ~${est.toFixed(1)}`;
+    }
+    return { wc, connFound, traps, hasErrors, estLabel };
   },
   analyzeSpeaking(text, band = 'A1') {
     const wc = (text.match(/[a-zA-Z'-]+/g) || []).length;
@@ -1812,6 +1852,8 @@ const App = {
   speakState: { recording: false, transcript: '', analysis: null, mediaRecorder: null, audioUrl: null, recognition: null },
   reportTab: 'day',
   aiPace: 'auto',
+  sessionDuration: 20,
+  currentStep: 1,
   srsSession: null,
   customVocabQuiz: null,
   tenseCustomQs: null,
@@ -2021,103 +2063,94 @@ const App = {
   // --------------------------------------------------------------------------
   // DASHBOARD
   // --------------------------------------------------------------------------
+  startStep(stepNum, route) {
+    this.currentStep = stepNum;
+    if (stepNum === 1) {
+      this.vocabMode = 'srs';
+      this.startSRSSession(Store.getDueWords().length ? 'due' : 'new');
+      this.nav('srs');
+    } else {
+      this.nav(route);
+    }
+  },
+
   viewDashboard() {
     const dueWords = Store.getDueWords(), insight = Store.getAdaptiveInsight();
     const bandObj = BANDS.find(b => b.id === this.selectedBand) || BANDS[0];
+    const is60 = this.sessionDuration === 60;
+    const steps = [
+      { n: 1, t: is60 ? '15 phút' : '5 phút', lbl: 'Bước 1 · Ôn từ đến hạn', desc: dueWords.length ? `Ôn ${dueWords.length} từ đến hạn & gõ lại từ` : `Học 5 từ mới (${this.selectedBand})`, route: 'srs' },
+      { n: 2, t: is60 ? '15 phút' : '5 phút', lbl: 'Bước 2 · Ngữ pháp & Thì', desc: `Luyện cấu trúc trọng tâm ${this.selectedBand}`, route: 'grammar' },
+      { n: 3, t: is60 ? '15 phút' : '5 phút', lbl: 'Bước 3 · Đọc – nghe', desc: `Đọc hiểu & Nghe chép chính tả`, route: 'read' },
+      { n: 4, t: is60 ? '15 phút' : '5 phút', lbl: 'Bước 4 · Viết – nói', desc: `Viết câu ngắn & Ghi âm 30 giây`, route: 'write' }
+    ];
+    const activeStepObj = steps.find(s => s.n === this.currentStep) || steps[0];
+
     return `
-      <div class="space-y-6">
-        ${dueWords.length > 0 ? `
-          <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
-              <div>
-                <div class="font-bold text-amber-950 text-sm">Thông báo SRS hôm nay: Có ${dueWords.length} từ cần ôn tập!</div>
-                <p class="text-xs text-amber-800 mt-0.5">${insight.unknownCount ? `Trong đó có ${insight.unknownCount} từ chưa biết bạn vừa đánh dấu từ bài Đọc/Nghe.` : 'Ôn đúng lịch SM-2 để nhớ lâu hơn.'}</p>
-              </div>
-            </div>
-            <button onclick="App.vocabMode='srs';App.startSRSSession('due');App.nav('srs')" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold shrink-0">Ôn ngay (${dueWords.length})</button>
-          </div>
-        ` : ''}
-
-        <!-- Paul Nation Four Strands: Today's Zero-Friction 20-Min Plan -->
-        <div class="bg-white rounded-2xl border-2 border-indigo-200 p-5 shadow-xs space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">
-                <i data-lucide="compass" class="w-3.5 h-3.5"></i> Hôm nay học gì? · Lộ trình 20 phút chuẩn 4 Strands (GS. Paul Nation)
-              </div>
-              <h2 class="text-base font-extrabold text-slate-900 mt-0.5">Bấm từng bước để học ngay — không cần suy nghĩ chọn bài</h2>
-            </div>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Band ${this.selectedBand}</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <button onclick="App.vocabMode='srs';App.startSRSSession(Store.getDueWords().length?'due':'new');App.nav('srs')" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50/60 hover:bg-indigo-50/40 text-left transition space-y-1">
-              <div class="font-bold text-indigo-700">Bước 1 (5p) · Từ vựng</div>
-              <div class="text-slate-700 font-medium">${dueWords.length ? `Ôn ${dueWords.length} từ SRS đến hạn` : `Học 5 từ mới (${this.selectedBand})`}</div>
-            </button>
-            <button onclick="App.nav('grammar')" class="p-3.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-slate-50/60 hover:bg-purple-50/40 text-left transition space-y-1">
-              <div class="font-bold text-purple-700">Bước 2 (5p) · Ngữ pháp / Thì</div>
-              <div class="text-slate-700 font-medium">Luyện ${TENSES_4SKILLS[this.tenseIdx]?.short || '1. Hiện tại đơn'}</div>
-            </button>
-            <button onclick="App.tenseSubTab='read';App.nav('grammar')" class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/60 hover:bg-emerald-50/40 text-left transition space-y-1">
-              <div class="font-bold text-emerald-700">Bước 3 (5p) · Đọc &amp; Nghe Input</div>
-              <div class="text-slate-700 font-medium">Đọc &amp; Chép chính tả theo thì</div>
-            </button>
-            <button onclick="App.tenseSubTab='write';App.nav('grammar')" class="p-3.5 rounded-xl border border-slate-200 hover:border-rose-400 bg-slate-50/60 hover:bg-rose-50/40 text-left transition space-y-1">
-              <div class="font-bold text-rose-700">Bước 4 (5p) · Viết &amp; Nói Output</div>
-              <div class="text-slate-700 font-medium">Viết 3 câu &amp; Nói phản xạ</div>
-            </button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-6 shadow-md">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-5">
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-5 sm:p-6 shadow-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="space-y-2.5 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/15 text-xs font-medium">${Store.data.name} · ${bandObj.label}</div>
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Học tiếng anh mỗi ngày</h1>
-              <p class="text-indigo-100 text-sm">${insight.recommendation}</p>
+              <p class="text-indigo-100 text-sm">${dueWords.length ? `Hôm nay bạn có <strong>${dueWords.length} từ đến hạn ôn tập</strong>. Đang ở ${activeStepObj.lbl}.` : `Đang ở ${activeStepObj.lbl}. Hãy tiếp tục buổi học của bạn!`}</p>
               <div class="pt-1 flex flex-wrap gap-2.5">
-                <button onclick="App.nav('${insight.actionRoute}')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-xs hover:bg-indigo-50">${insight.actionLabel}</button>
-                <button onclick="App.nav('grammar')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-medium text-xs">Học đủ 12 Thì cơ bản</button>
+                <button onclick="App.startStep(${activeStepObj.n}, '${activeStepObj.route}')" class="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-xs shadow-sm">
+                  Học tiếp (${activeStepObj.lbl}) &rarr;
+                </button>
+                <button onclick="App.nav('grammar')" class="px-4 py-2.5 rounded-xl bg-white/15 text-white font-medium text-xs">Học 12 Thì &amp; Ngữ pháp</button>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-3 shrink-0">
-              <div class="bg-white/10 rounded-xl p-3 text-center"><div class="text-xl font-extrabold">1.000</div><div class="text-[11px] text-indigo-100">Từ Excel (50 chủ đề)</div></div>
+            <div class="grid grid-cols-3 gap-2.5 shrink-0">
+              <div class="bg-white/10 rounded-xl p-3 text-center"><div class="text-xl font-extrabold">${dueWords.length}</div><div class="text-[11px] text-indigo-100">Từ đến hạn</div></div>
               <div class="bg-white/10 rounded-xl p-3 text-center"><div class="text-xl font-extrabold">${insight.doneCount}/40</div><div class="text-[11px] text-indigo-100">Chủ đề ${this.selectedBand}</div></div>
               <div class="bg-white/10 rounded-xl p-3 text-center"><div class="text-xl font-extrabold">${Store.data.xp || 0}</div><div class="text-[11px] text-indigo-100">Điểm XP</div></div>
             </div>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Buổi học hôm nay (${this.sessionDuration} phút)</h2>
+              <p class="text-xs text-slate-500">Bấm từng bước theo thứ tự để không phải đắn đo chọn bài.</p>
+            </div>
+            <div class="flex gap-1.5 text-xs">
+              <button onclick="App.sessionDuration=20;App.render()" class="px-3 py-1.5 rounded-lg font-semibold ${!is60?'bg-indigo-600 text-white':'bg-slate-100 text-slate-700'}">20 phút (Ngày bận)</button>
+              <button onclick="App.sessionDuration=60;App.render()" class="px-3 py-1.5 rounded-lg font-semibold ${is60?'bg-indigo-600 text-white':'bg-slate-100 text-slate-700'}">60 phút (Đầy đủ)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            ${steps.map(s => `
+              <button onclick="App.startStep(${s.n}, '${s.route}')" class="p-3.5 rounded-xl border-2 ${this.currentStep===s.n?'border-indigo-500 bg-indigo-50':'border-slate-200 bg-slate-50'} text-left transition space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-indigo-700">${s.lbl}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">${s.t}</span>
+                </div>
+                <div class="text-slate-700 font-medium">${s.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 class="font-bold text-sm">Chọn Band trình độ (A1 &rarr; C2)</h2><p class="text-xs text-slate-500">${bandObj.grammarFocus}</p></div>
+            <div><h2 class="font-bold text-sm">Chọn trình độ (A1 &rarr; C2)</h2><p class="text-xs text-slate-500">${bandObj.grammarFocus}</p></div>
             <div class="flex flex-wrap gap-1.5">${BANDS.map(b => `<button onclick="App.setBandFilter('${b.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${this.selectedBand===b.id?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600'}">${b.id}</button>`).join('')}</div>
           </div>
           <div class="p-4 rounded-xl border ${['A1','A2'].includes(this.selectedBand)?'bg-slate-50 border-slate-200':'bg-emerald-50 border-emerald-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
-              <div class="font-bold text-sm ${['A1','A2'].includes(this.selectedBand)?'text-slate-800':'text-emerald-900'}">
-                ${['A1','A2'].includes(this.selectedBand)
-                  ? 'Chế độ Luyện thi IELTS (Khóa — Mở khóa tự động khi bạn đạt trình độ B1)'
-                  : `Chế độ Luyện thi IELTS đã MỞ KHÓA cho trình độ ${this.selectedBand}!`}
-              </div>
-              <p class="text-slate-600 mt-0.5">
-                ${['A1','A2'].includes(this.selectedBand)
-                  ? 'Hãy xây chắc nền tảng từ vựng A1–A2 và 12 thì cơ bản trước. Khi sẵn sàng lên B1, toàn bộ đề thi IELTS 4 kỹ năng sẽ mở khóa.'
-                  : 'Luyện đề chuẩn 4 kỹ năng IELTS (Reading T/F/NG, Listening, Writing Task 1 & 2, Speaking Part 1–3) kèm chấm điểm theo Band.'}
-              </p>
+              <div class="font-bold text-sm">${['A1','A2'].includes(this.selectedBand) ? 'Chế độ Luyện thi IELTS (Mở khóa từ B1)' : `Chế độ Luyện thi IELTS đã mở khóa (${this.selectedBand})`}</div>
+              <p class="text-slate-600 mt-0.5">${['A1','A2'].includes(this.selectedBand) ? 'Hoàn thành nền tảng A1–A2 trước, hoặc chọn B1 nếu bạn muốn thử sức độ khó IELTS.' : 'Luyện đề 4 kỹ năng IELTS kèm chấm điểm theo tiêu chí quốc tế.'}</p>
             </div>
-            <button onclick="App.nav('ielts')" class="px-4 py-2 rounded-xl font-semibold shrink-0 ${['A1','A2'].includes(this.selectedBand)?'bg-slate-700 text-white hover:bg-slate-600':'bg-emerald-600 text-white hover:bg-emerald-700'}">
-              ${['A1','A2'].includes(this.selectedBand) ? 'Xem điều kiện mở khóa' : 'Vào phòng thi IELTS'}
-            </button>
+            <button onclick="App.nav('ielts')" class="px-4 py-2 rounded-xl font-semibold shrink-0 ${['A1','A2'].includes(this.selectedBand)?'bg-slate-700 text-white':'bg-emerald-600 text-white'}">${['A1','A2'].includes(this.selectedBand) ? 'Xem lựa chọn độ khó' : 'Vào phòng thi IELTS'}</button>
           </div>
         </div>
       </div>
     `;
   },
 
-  // --------------------------------------------------------------------------
-  // KHO 1.000 TỪ (50 CHỦ ĐỀ TỪ FILE EXCEL) LIÊN KẾT ĐỌC-NGHE-VIẾT-NÓI
+  //   // KHO 1.000 TỪ (50 CHỦ ĐỀ TỪ FILE EXCEL) LIÊN KẾT ĐỌC-NGHE-VIẾT-NÓI
   // --------------------------------------------------------------------------
   viewExcelVocab() {
     const bandFilter = this.selectedBand;
@@ -2405,6 +2438,7 @@ const App = {
               <button onclick="App.submitSRSGrade(4)" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">Nhớ tốt (${Store.previewSM2Interval(key,4)})</button>
               <button onclick="App.submitSRSGrade(5)" class="p-2.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">Rất dễ (${Store.previewSM2Interval(key,5)})</button>
             </div>
+            <p class="text-[11px] text-slate-500 text-center">Chọn <strong>Quên</strong> để ôn lại ngay trong phiên; chọn <strong>Nhớ tốt / Rất dễ</strong> để giãn lịch ôn xa hơn.</p>
           `}
         `}
       </div>
@@ -2631,6 +2665,7 @@ const App = {
               return `<div class="p-3 rounded-xl border bg-slate-50/50 space-y-2 text-xs"><div class="font-semibold">${q.q}</div>${q.opts.map((o,oI)=>`<button onclick="App.readState.answers[${qI}]=${oI};App.render()" class="w-full text-left px-3 py-1.5 rounded-lg border ${ch?(oI===q.ans?'bg-emerald-50 border-emerald-400 font-semibold':ans===oI?'bg-rose-50 border-rose-400':'bg-white'):ans===oI?'bg-indigo-50 border-indigo-500 font-semibold':'bg-white'}">${o}</button>`).join('')}${ch?`<div class="p-2 rounded bg-amber-50 text-amber-900">${q.exp} <button onclick="App.readState.evidenceIdx=${q.evIdx};App.render()" class="underline font-semibold">Soi dẫn chứng</button></div>`:''}</div>`;
             }).join('')}
             <button onclick="App.checkReading()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Kiểm tra đáp án</button>
+            <button onclick="App.currentStep=3;App.nav('listen')" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tiếp tục bước kế tiếp &rarr; Nghe</button>
           </div>
         </div>
       </div>
@@ -2644,17 +2679,19 @@ const App = {
       Store.data.skillStats.read.total += u.readQuestions.length; Store.data.skillStats.read.right += r;
       Store.logActivity({ xp: r * 10, exercises: u.readQuestions.length, right: r });
     }
+    const firstWrong = u.readQuestions.findIndex((q, i) => this.readState.answers[i] !== q.ans);
+    if (firstWrong >= 0) this.readState.evidenceIdx = u.readQuestions[firstWrong].evIdx;
     this.readState.checked = true; this.render();
   },
 
   viewListening() {
     const unit = this.getCurrentUnit(), baseU = getTopicLesson(unit);
-    const u = this.skillCustomRead ? { ...baseU, ...this.skillCustomRead } : baseU;
-    const title = unit.grp ? unit.topic : unit.titleEn;
+    const u = this.skillCustomListen ? { ...baseU, ...this.skillCustomListen } : baseU;
+    const title = unit.grp ? unit.topic : unit.titleVi;
     return `
       <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div><h1 class="text-xl font-extrabold">Nghe &amp; Chép chính tả · ${title}</h1></div>
+          <div><h1 class="text-xl font-extrabold">Nghe hiểu &amp; Chép chính tả · ${title}</h1><p class="text-xs text-slate-500">Bước 1: Nghe toàn bài &amp; trả lời câu hỏi ý chính. Bước 2: Chép chính tả từng câu rồi mới mở lời thoại.</p></div>
           <button onclick="App.quickMarkUnknown=!App.quickMarkUnknown;App.render()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border ${this.quickMarkUnknown?'bg-amber-500 text-white border-amber-500':'bg-white border-slate-200 text-slate-700'}">
             ${this.quickMarkUnknown ? 'Đang bật: Bấm từ = Lưu từ chưa biết' : '+ Đánh dấu từ chưa biết'}
           </button>
@@ -2664,21 +2701,23 @@ const App = {
           <div class="flex flex-wrap items-center gap-1.5 text-xs"><button onclick="App.toggleAccent()" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">${AudioEngine.accent==='en-US'?'Giọng Mỹ (Rõ)':'Giọng Anh'}</button>${[0.5,0.6,0.7,0.85,1.0].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white rounded-2xl border p-5 space-y-3">
+            <h3 class="font-bold text-sm">1. Nghe hiểu ý chính (${u.listenQuestions.length} câu)</h3>
+            ${u.listenQuestions.map((q, qI) => {
+              const ans = this.listenState.qAnswers[qI], ch = this.listenState.qChecked;
+              const cleanQ = q.q.replace(/^\d+\.\s*/, '');
+              return `<div class="p-3 rounded-xl border bg-slate-50/50 space-y-2 text-xs"><div class="font-semibold">${qI+1}. ${cleanQ}</div>${q.opts.map((o,oI)=>`<button onclick="App.listenState.qAnswers[${qI}]=${oI};App.render()" class="w-full text-left px-3 py-1.5 rounded-lg border ${ch?(oI===q.ans?'bg-emerald-50 border-emerald-400 font-semibold':ans===oI?'bg-rose-50 border-rose-400':'bg-white'):ans===oI?'bg-indigo-50 border-indigo-500 font-semibold':'bg-white'}">${o}</button>`).join('')}${ch?`<div class="p-2 rounded bg-amber-50 text-amber-900">${q.exp}</div>`:''}</div>`;
+            }).join('')}
+            <button onclick="App.checkListenQ()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Kiểm tra nghe hiểu</button>
+          </div>
           <div class="lg:col-span-7 bg-white rounded-2xl border p-5 space-y-4">
-            <h2 class="font-bold text-sm">Chép chính tả (${u.dictationSentences.length} câu)</h2>
+            <h2 class="font-bold text-sm">2. Chép chính tả từng câu (${u.dictationSentences.length} câu)</h2>
             ${u.dictationSentences.map((s, idx) => {
               const res = this.listenState.dictResults[idx];
               return `<div class="p-3.5 rounded-xl border bg-slate-50/50 space-y-2 text-xs"><div class="flex justify-between"><strong>Câu ${idx+1}</strong><button onclick="AudioEngine.speak('${s.replace(/'/g,"\\'")}', App.listenState.rate)" class="text-indigo-600 font-semibold">Nghe câu ${idx+1}</button></div><textarea id="din-${idx}" rows="2" class="w-full p-2 rounded-lg border bg-white">${this.listenState.dictInputs[idx]||''}</textarea><div class="flex justify-between items-center"><button onclick="App.checkDict(${idx},'${s.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Chấm</button>${res?`<span class="font-bold">${res.accuracy}%</span>`:''}</div>${res?`<div class="p-2 bg-white rounded border">${res.html}</div>`:''}</div>`;
             }).join('')}
-            <details class="text-xs"><summary class="cursor-pointer font-semibold text-indigo-600">Xem Transcript (bấm từ để lưu từ chưa biết)</summary><p class="mt-2 p-3 rounded-xl bg-slate-50 border leading-7">${this.wrapClickableWords(u.listenText)}</p></details>
-          </div>
-          <div class="lg:col-span-5 bg-white rounded-2xl border p-5 space-y-3">
-            <h3 class="font-bold text-sm">Câu hỏi nghe hiểu (${u.listenQuestions.length} câu)</h3>
-            ${u.listenQuestions.map((q, qI) => {
-              const ans = this.listenState.qAnswers[qI], ch = this.listenState.qChecked;
-              return `<div class="p-3 rounded-xl border bg-slate-50/50 space-y-2 text-xs"><div class="font-semibold">${qI+1}. ${q.q}</div>${q.opts.map((o,oI)=>`<button onclick="App.listenState.qAnswers[${qI}]=${oI};App.render()" class="w-full text-left px-3 py-1.5 rounded-lg border ${ch?(oI===q.ans?'bg-emerald-50 border-emerald-400 font-semibold':ans===oI?'bg-rose-50 border-rose-400':'bg-white'):ans===oI?'bg-indigo-50 border-indigo-500 font-semibold':'bg-white'}">${o}</button>`).join('')}${ch?`<div class="p-2 rounded bg-amber-50 text-amber-900">${q.exp}</div>`:''}</div>`;
-            }).join('')}
-            <button onclick="App.checkListenQ()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Kiểm tra nghe hiểu</button>
+            <details class="text-xs"><summary class="cursor-pointer font-semibold text-indigo-600">Mở lời thoại (Transcript) — bấm từ để tra</summary><p class="mt-2 p-3 rounded-xl bg-slate-50 border leading-7">${this.wrapClickableWords(u.listenText)}</p></details>
+            <button onclick="App.currentStep=4;App.nav('write')" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tiếp tục bước kế tiếp &rarr; Viết &amp; Nói</button>
           </div>
         </div>
       </div>
@@ -2704,18 +2743,54 @@ const App = {
 
   viewWriting() {
     const unit = this.getCurrentUnit(), u = getTopicLesson(unit), key = 'w_' + (unit.id || unit.grp), draft = Store.data.drafts[key] || '', a = this.writeState.analysis;
-    return `<div class="space-y-4"><h1 class="text-xl font-extrabold">Luyện Viết · ${unit.grp?unit.topic:unit.titleVi}</h1><div class="grid grid-cols-1 lg:grid-cols-12 gap-5"><div class="lg:col-span-7 bg-white rounded-2xl border p-5 space-y-3"><p class="text-sm font-semibold">${this.skillCustomWrite || u.writePrompt}</p><textarea id="writing-editor" oninput="Store.data.drafts['${key}']=this.value;Store.save()" rows="8" class="w-full p-3 rounded-xl border text-sm">${draft}</textarea><div class="flex gap-2"><button onclick="App.runWriting()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Chấm tại Web</button><button onclick="App.regenSkill('write')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo đề viết mới</button><button onclick="App.copyPrompt('write')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Copy Prompt AI Chat</button></div></div><div class="lg:col-span-5 space-y-3">${a?`<div class="bg-white rounded-2xl border p-4 text-xs"><strong>${a.estLabel}</strong> · ${a.wc} từ</div>`:''}<div class="bg-white rounded-2xl border p-4 text-xs space-y-2"><div class="font-bold">Câu mẫu:</div><p>${this.wrapClickableWords(u.modelBasic)}</p></div></div></div></div>`;
+    return `<div class="space-y-4"><h1 class="text-xl font-extrabold">Luyện Viết · ${unit.grp?unit.topic:unit.titleVi}</h1><div class="grid grid-cols-1 lg:grid-cols-12 gap-5"><div class="lg:col-span-7 bg-white rounded-2xl border p-5 space-y-3"><p class="text-sm font-semibold">${this.skillCustomWrite || u.writePrompt}</p><textarea id="writing-editor" oninput="Store.data.drafts['${key}']=this.value;Store.save()" rows="8" class="w-full p-3 rounded-xl border text-sm">${draft}</textarea><div class="flex gap-2"><button onclick="App.runWriting()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Chấm tại Web</button><button onclick="App.regenSkill('write')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo đề viết mới</button><button onclick="App.copyPrompt('write')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Sao chép đề để hỏi AI</button></div></div><div class="lg:col-span-5 space-y-3">${a?`<div class="bg-white rounded-2xl border ${a.hasErrors?'border-rose-300':'border-emerald-300'} p-4 text-xs space-y-2"><div class="font-bold text-sm">${a.estLabel}</div>${a.traps.length?`<ul class="list-disc pl-4 space-y-1 text-rose-700">${a.traps.map(t=>`<li>${t}</li>`).join('')}</ul><div class="text-slate-500">Hãy sửa các lỗi trên ở ô bên trái rồi bấm <strong>Chấm lại</strong>.</div>`:'<div class="text-emerald-700 font-semibold">Không phát hiện lỗi ngữ pháp cơ bản!</div>'}</div>`:''}<div class="bg-white rounded-2xl border p-4 text-xs space-y-2"><div class="font-bold">Câu mẫu:</div><p>${this.wrapClickableWords(u.modelBasic)}</p></div></div></div></div>`;
   },
   runWriting() {
     const u = getTopicLesson(this.getCurrentUnit()), val = document.getElementById('writing-editor')?.value || '';
-    if (!val.trim()) return;
-    this.writeState.analysis = Analyzer.analyzeWriting(val, u.writeMinWords, this.selectedBand);
-    Store.logActivity({ xp: 20, exercises: 1, right: 1 }); this.render();
+    if (!val.trim()) { this.toast('Hãy nhập bài viết trước khi chấm.'); return; }
+    const res = Analyzer.analyzeWriting(val, u.writeMinWords, this.selectedBand);
+    this.writeState.analysis = res;
+    const passed = !res.hasErrors && res.wc >= u.writeMinWords;
+    Store.data.skillStats.write.submissions = (Store.data.skillStats.write.submissions || 0) + 1;
+    Store.logActivity({ xp: passed ? 20 : 5, exercises: 1, right: passed ? 1 : 0 });
+    this.render();
   },
 
   viewSpeaking() {
-    const unit = this.getCurrentUnit(), u = getTopicLesson(unit), a = this.speakState.analysis;
-    return `<div class="space-y-4"><h1 class="text-xl font-extrabold">Luyện Nói · ${unit.grp?unit.topic:unit.titleVi}</h1><div class="bg-white rounded-2xl border p-5 space-y-3"><p class="text-sm font-semibold">${this.skillCustomSpeak || u.speakPrompt}</p><textarea id="speak-transcript" oninput="App.speakState.transcript=this.value" rows="4" placeholder="Nhập hoặc thu âm câu nói..." class="w-full p-3 rounded-xl border text-sm">${this.speakState.transcript}</textarea><div class="flex gap-2"><button onclick="App.runSpeaking()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Phân tích</button><button onclick="App.regenSkill('speak')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo câu hỏi nói mới</button><button onclick="App.copyPrompt('speak')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Copy Prompt AI Chat</button><button onclick="AudioEngine.speak('${u.modelBasic.replace(/'/g,"\\'")}', null)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe câu mẫu</button></div>${a?`<div class="text-xs font-bold text-rose-700">${a.estLabel} · ${a.wc} từ</div>`:''}</div></div>`;
+    const unit = this.getCurrentUnit(), baseU = getTopicLesson(unit);
+    const u = this.skillCustomSpeak ? { ...baseU, speakPrompt: this.skillCustomSpeak } : baseU;
+    const a = this.speakState.analysis;
+    return `
+      <div class="space-y-4">
+        <h1 class="text-xl font-extrabold">Luyện Nói · ${unit.grp?unit.topic:unit.titleVi}</h1>
+        <div class="bg-white rounded-2xl border p-5 space-y-4">
+          <p class="text-sm font-semibold">${u.speakPrompt}</p>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button onclick="AudioEngine.speak('${u.modelBasic.replace(/'/g,"\\'")}', null)" class="px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe mẫu</button>
+            <button onclick="App.toggleSpeakRecording()" class="px-4 py-2.5 rounded-xl ${this.speakState.recording?'bg-rose-600':'bg-indigo-600'} text-white font-semibold">${this.speakState.recording?'Dừng ghi âm':'Ghi âm'}</button>
+            <button onclick="App.playRecordedSpeech()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold">Nghe lại</button>
+          </div>
+          ${this.speakState.audioUrl ? `<audio id="speak-playback" controls src="${this.speakState.audioUrl}" class="w-full"></audio>` : ''}
+          <textarea id="speak-transcript" oninput="App.speakState.transcript=this.value" rows="4" placeholder="Nội dung bạn nói (tự hiện nếu bật micro, hoặc bạn có thể tự gõ câu trả lời)..." class="w-full p-3 rounded-xl border text-sm">${this.speakState.transcript}</textarea>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button onclick="App.runSpeaking()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Phân tích câu nói</button>
+            <button onclick="App.regenSkill('speak')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Tạo câu hỏi nói mới</button>
+            <button onclick="App.copyPrompt('speak')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Sao chép đề để hỏi AI</button>
+          </div>
+          ${a?`<div class="text-xs font-bold text-rose-700">${a.estLabel} · ${a.wc} từ</div>`:''}
+          <div class="p-3 rounded-xl bg-slate-50 border text-xs"><strong>Câu mẫu tham khảo:</strong> ${this.wrapClickableWords(u.modelBasic)}</div>
+        </div>
+      </div>
+    `;
+  },
+  playRecordedSpeech() {
+    if (this.speakState.audioUrl) {
+      new Audio(this.speakState.audioUrl).play().catch(() => this.toast('Hãy bấm nút phát trên thanh audio bên dưới.'));
+    } else if (this.speakState.transcript) {
+      AudioEngine.speak(this.speakState.transcript, null);
+    } else {
+      this.toast('Bạn chưa ghi âm hoặc nhập câu nói nào.');
+    }
   },
   runSpeaking() {
     const val = document.getElementById('speak-transcript')?.value || ''; if (!val.trim()) return;
@@ -2797,7 +2872,7 @@ const App = {
               </div>
 
               <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
-                <strong>Lời khuyên ngay lúc này:</strong> ${plan.advice}
+                <strong>Lời khuyên ngay lúc này:</strong> ${act.ex === 0 && !Object.keys(Store.data.dailyLog||{}).length ? 'Chưa đủ dữ liệu để nhận xét. Hãy hoàn thành ít nhất 1 bài tập Ngữ pháp, Đọc hoặc Từ vựng nhé!' : plan.advice}
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -2815,7 +2890,7 @@ const App = {
               <div class="pt-3 border-t border-slate-100 space-y-2.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <strong class="text-slate-800">Tư vấn chuyên sâu với AI Chat (0 token API):</strong>
-                  <button onclick="navigator.clipboard?.writeText(${JSON.stringify(plan.chatPrompt)}).then(()=>App.toast('Đã copy Báo cáo & Prompt! Dán vào khung chat AI để nhận lộ trình riêng.'))" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold">Copy Báo cáo gửi AI Chat</button>
+                  <button onclick="App.copyAIPlanPrompt()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold">Copy Báo cáo gửi AI Chat</button>
                 </div>
                 <textarea id="ai-plan-paste" rows="3" placeholder="Dán lộ trình AI Chat tư vấn vào đây để lưu vào trang Tổng kết..." class="w-full p-2.5 rounded-xl border border-slate-200"></textarea>
                 <button onclick="App.saveAIPlanFeedback()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Lưu lộ trình từ AI Chat</button>
@@ -3113,7 +3188,7 @@ const App = {
           <div class="flex flex-wrap gap-2">
             <button onclick="App.checkUGWrite()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Kiểm tra bài viết</button>
             <button onclick="App.regenUG('write')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Tạo đề viết mới</button>
-            <button onclick="navigator.clipboard?.writeText(Analyzer.buildChatAIPrompt('write','${wPrompt.replace(/'/g,"\\'")}',document.getElementById('ugwrite-in').value,'${t.band}')).then(()=>App.toast('Đã copy Prompt AI Chat!'))" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Copy Prompt AI Chat</button>
+            <button onclick="navigator.clipboard?.writeText(Analyzer.buildChatAIPrompt('write','${wPrompt.replace(/'/g,"\\'")}',document.getElementById('ugwrite-in').value,'${t.band}')).then(()=>App.toast('Đã copy Prompt AI Chat!'))" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Sao chép đề để hỏi AI</button>
           </div>
           ${st.wRes ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 font-semibold">${st.wRes}</div>` : ''}
           <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1"><strong>Bài mẫu tham khảo:</strong><p class="leading-relaxed">${this.wrapClickableWords(t.writeModel)}</p></div>
@@ -3354,7 +3429,7 @@ const App = {
           <div class="flex flex-wrap gap-2">
             <button onclick="App.checkTenseWrite()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Kiểm tra bài viết</button>
             <button onclick="App.regenTenseTab('write')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Tạo đề viết mới</button>
-            <button onclick="navigator.clipboard?.writeText(Analyzer.buildChatAIPrompt('write','${t.writePrompt.replace(/'/g,"\\'")}',document.getElementById('twrite-in').value,'${t.band}')).then(()=>App.toast('Đã copy Prompt AI Chat!'))" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Copy Prompt AI Chat</button>
+            <button onclick="navigator.clipboard?.writeText(Analyzer.buildChatAIPrompt('write','${t.writePrompt.replace(/'/g,"\\'")}',document.getElementById('twrite-in').value,'${t.band}')).then(()=>App.toast('Đã copy Prompt AI Chat!'))" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Sao chép đề để hỏi AI</button>
           </div>
           ${st.wRes ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 font-semibold">${st.wRes}</div>` : ''}
           <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1"><strong>Bài mẫu tham khảo:</strong><p class="leading-relaxed">${this.wrapClickableWords(t.writeModel)}</p></div>
@@ -3662,7 +3737,7 @@ const App = {
           <textarea id="ielts-w-in" rows="8" placeholder="Viết bài IELTS Writing Task 2 tại đây..." class="w-full p-3.5 rounded-xl border text-sm"></textarea>
           <div class="flex flex-wrap gap-2">
             <button onclick="App.ieltsState.wRes=Analyzer.analyzeWriting(document.getElementById('ielts-w-in').value,250,'${this.selectedBand}');Store.logActivity({xp:30,exercises:1,right:1});App.render()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Chấm Band tại Web</button>
-            <button onclick="navigator.clipboard?.writeText(Analyzer.buildChatAIPrompt('write','IELTS Writing Task 2: Banning private cars in historic centres',document.getElementById('ielts-w-in').value,'${this.selectedBand}')).then(()=>App.toast('Đã copy Prompt chấm IELTS chuẩn 4 tiêu chí!'))" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Copy Prompt AI Chat (0 token)</button>
+            <button onclick="navigator.clipboard?.writeText(Analyzer.buildChatAIPrompt('write','IELTS Writing Task 2: Banning private cars in historic centres',document.getElementById('ielts-w-in').value,'${this.selectedBand}')).then(()=>App.toast('Đã copy Prompt chấm IELTS chuẩn 4 tiêu chí!'))" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Sao chép đề để hỏi AI</button>
           </div>
           ${ist.wRes ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 font-bold">Ước lượng: ${ist.wRes.estLabel} · ${ist.wRes.wc} từ</div>` : ''}
         </div>
@@ -3698,7 +3773,7 @@ const App = {
   },
 
   openProfileModal() {
-    document.getElementById('profile-modal-body').innerHTML = `<div class="space-y-3 text-xs">${Store.index.list.map(p=>`<div class="flex justify-between items-center p-3 rounded-xl border"><div><strong>${p.name}</strong> (${p.band})</div>${p.id!==Store.index.activeId?`<button onclick="Store.switchProfile('${p.id}');App.closeModal('profile-modal')" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Đăng nhập</button>`:'<span>Đang dùng</span>'}</div>`).join('')}<form onsubmit="event.preventDefault();Store.createProfile(document.getElementById('npn').value,document.getElementById('npb').value)" class="p-3 rounded-xl bg-slate-50 border space-y-2"><div class="font-bold">Tạo hồ sơ riêng mới:</div><div class="grid grid-cols-2 gap-2"><input id="npn" required placeholder="Tên học viên" class="px-3 py-2 rounded-lg border bg-white" /><select id="npb" class="px-3 py-2 rounded-lg border bg-white">${BANDS.map(b=>`<option value="${b.id}">${b.short}</option>`).join('')}</select></div><button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white font-semibold">+ Tạo không gian riêng</button></form></div>`;
+    document.getElementById('profile-modal-body').innerHTML = `<div class="space-y-3 text-xs">${Store.index.list.map(p=>`<div class="flex justify-between items-center p-3 rounded-xl border"><div><strong>${p.name}</strong> (${p.band})</div>${p.id!==Store.index.activeId?`<button onclick="Store.switchProfile('${p.id}');App.closeModal('profile-modal')" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Đăng nhập</button>`:'<span>Đang dùng</span>'}</div>`).join('')}<form onsubmit="event.preventDefault();Store.createProfile(document.getElementById('npn').value,document.getElementById('npb').value)" class="p-3 rounded-xl bg-slate-50 border space-y-2"><div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950"><strong>Lưu ý lưu trữ:</strong> Tiến độ được lưu cục bộ ngay trên trình duyệt của thiết bị này. Khi đổi máy, hãy tải file sao lưu (.json) bên dưới để chuyển dữ liệu.</div><div class="font-bold">Tạo hồ sơ riêng mới:</div><div class="grid grid-cols-2 gap-2"><input id="npn" required placeholder="Tên học viên" class="px-3 py-2 rounded-lg border bg-white" /><select id="npb" class="px-3 py-2 rounded-lg border bg-white">${BANDS.map(b=>`<option value="${b.id}">${b.short}</option>`).join('')}</select></div><button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white font-semibold">+ Tạo không gian riêng</button></form><button onclick="App.exportProfileJSON()" class="w-full py-2 rounded-lg bg-slate-100 font-semibold">Tải file sao lưu (.json)</button></div>`;
     this.openModal('profile-modal');
   }
 };
