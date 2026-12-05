@@ -999,116 +999,190 @@ const GRAMMAR_MODULES = [
 ];
 
 // Build rich Reading / Listening / Writing / Speaking exercises for any Topic OR Excel Pack
+
+const TOPIC_EN_MAP = {
+  'Sinh hoạt hằng ngày': 'Daily Routines',
+  'Học tiếng Anh': 'Learning English',
+  'Lớp học': 'In the Classroom',
+  'Gia đình': 'Family Life',
+  'Giới thiệu bản thân': 'Introducing Yourself',
+  'Giao tiếp cơ bản': 'Everyday Conversations',
+  'Đại từ nhân xưng và sở hữu': 'People and Belongings',
+  'Từ xác định và chỉ lượng': 'Quantities and Shopping',
+  'Số đếm': 'Numbers in Daily Life',
+  'Số lượng và thứ tự': 'Dates and Schedules',
+  'Thời gian trong ngày': 'Time of Day',
+  'Lịch và ngày tháng': 'Calendars and Plans',
+  'Ngôi nhà': 'At Home',
+  'Đồ dùng trong nhà': 'Household Items',
+  'Nhà bếp và bàn ăn': 'In the Kitchen',
+  'Thực phẩm hằng ngày': 'Daily Meals',
+  'Rau củ và trái cây': 'Fresh Fruit and Vegetables',
+  'Ở quán cà phê': 'At the Coffee Shop',
+  'Nấu ăn và ăn uống': 'Cooking Dinner',
+  'Hương vị và gọi món': 'Ordering Food',
+  'Cơ thể người': 'Health and Body',
+  'Sức khỏe': 'Staying Healthy',
+  'Quần áo': 'Clothes and Style',
+  'Màu sắc và hình dạng': 'Colours and Shapes',
+  'Mua sắm': 'Shopping in Town',
+  'Đường phố và địa điểm': 'Places in the City',
+  'Đi lại và phương tiện': 'Getting Around Town',
+  'Du lịch và chỗ ở': 'Travel and Hotels',
+  'Vị trí và phương hướng': 'Giving Directions',
+  'Chỉ đường và di chuyển': 'Finding Your Way',
+  'Động từ nền tảng': 'Everyday Actions',
+  'Suy nghĩ và lựa chọn': 'Making Decisions',
+  'Việc làm thường ngày': 'Daily Tasks',
+  'Làm việc cùng nhau': 'Working Together',
+  'Câu hỏi và từ nối': 'Asking Questions',
+  'Động từ khuyết thiếu và từ bổ trợ': 'Abilities and Advice',
+  'Tần suất và cách thức': 'Habits and Frequency',
+  'Kích thước và so sánh': 'Comparing Things',
+  'Đánh giá và đặc điểm': 'Describing People and Places',
+  'Cảm xúc và tính cách': 'Feelings and Moods',
+  'Công việc và nghề nghiệp': 'Jobs and Careers',
+  'Máy tính và điện thoại': 'Phones and Computers',
+  'Giải trí và sở thích': 'Free Time and Hobbies',
+  'Thể thao và vận động': 'Sports and Exercise',
+  'Thời tiết và các mùa': 'Weather and Seasons',
+  'Thiên nhiên': 'The Natural World',
+  'Động vật': 'Animals and Pets',
+  'Lập kế hoạch và học tập': 'Study Plans',
+  'Trạng thái và tình huống': 'Everyday Situations',
+  'Ghép ý trong hội thoại': 'Natural Conversations'
+};
+
 function getTopicLesson(topicOrPack) {
   const isExcel = !!topicOrPack.grp;
-  const titleEn = isExcel ? topicOrPack.topic : topicOrPack.titleEn;
   const titleVi = isExcel ? topicOrPack.topic : topicOrPack.titleVi;
+  const titleEn = isExcel ? (TOPIC_EN_MAP[topicOrPack.topic] || 'Daily Life') : topicOrPack.titleEn;
   const band = topicOrPack.band || 'A1';
   const words = topicOrPack.words || [];
-  const w0 = words[0]?.w || 'home', m0 = words[0]?.vi || 'nhà';
-  const w1 = words[1]?.w || 'friend', m1 = words[1]?.vi || 'bạn';
-  const w2 = words[2]?.w || 'morning', m2 = words[2]?.vi || 'buổi sáng';
-  const w3 = words[3]?.w || 'good', m3 = words[3]?.vi || 'tốt';
-  const ex0 = words[0]?.exEn || `I like ${w0}.`;
+  const w0 = words[0]?.w || 'morning', m0 = words[0]?.vi || '';
+  const w1 = words[1]?.w || 'friend', m1 = words[1]?.vi || '';
+  const w2 = words[2]?.w || 'home', m2 = words[2]?.vi || '';
+  const w3 = words[3]?.w || 'good', m3 = words[3]?.vi || '';
 
   let readSegments, readVi, readQuestions, listenText, dictationSentences, listenQuestions, writeMinWords, writePrompt, speakPrompt, modelBasic, modelAdv;
 
   if (band === 'A1') {
-    // True CEFR A1 (Cambridge Empower A1 / English File Beginner): 5-8 words per sentence, concrete everyday life
+    // Authentic CEFR A1 (British Council / Cambridge Empower A1): 100% pure, simple everyday English
     readSegments = [
-      { core: `Hi! My name is Nam.`, mod: '', conn: '' },
-      { core: `I am twenty years old.`, mod: '', conn: '' },
-      { core: `Today I learn about ${titleVi.toLowerCase()}.`, mod: '', conn: '' },
-      { core: `${ex0}`, mod: '', conn: '' },
-      { core: `I also know the word "${w1}".`, mod: '', conn: 'add' },
-      { core: `It is easy, so I am happy.`, mod: '', conn: 'cause' }
+      { core: `Good morning! My name is Linh, and I live in Da Nang.`, mod: '', conn: '' },
+      { core: `Today I want to talk about ${titleEn.toLowerCase()}.`, mod: '', conn: '' },
+      { core: `Every day, I ${w0} early and meet my ${w1}.`, mod: '', conn: '' },
+      { core: `In the afternoon, we walk ${w2} together`, mod: 'along the quiet street', conn: '' },
+      { core: `because the weather is ${w3}.`, mod: '', conn: 'cause' },
+      { core: `Simple days like this make me very happy.`, mod: '', conn: '' }
     ];
-    readVi = `Chào bạn! Tên tôi là Nam. Tôi 20 tuổi. Hôm nay tôi học về chủ đề ${titleVi.toLowerCase()}. (${ex0}). Tôi cũng biết từ "${w1}" (${m1}). Nó rất dễ nên tôi thấy vui.`;
+    readVi = `Chào buổi sáng! Tôi tên là Linh và sống ở Đà Nẵng. Hôm nay tôi muốn nói về chủ đề ${titleVi.toLowerCase()}. Mỗi ngày tôi đều dậy sớm và gặp bạn mình. Buổi chiều chúng tôi đi bộ cùng nhau trên con phố yên tĩnh vì thời tiết rất dễ chịu. Những ngày đơn giản như vậy khiến tôi rất vui.`;
     readQuestions = [
-      { q: `1. What is the writer's name?`, opts: ['Nam', 'Minh', 'Lan'], ans: 0, evIdx: 0, exp: 'Câu đầu nói rõ: "My name is Nam."' },
-      { q: `2. How old is Nam?`, opts: ['20 years old', '15 years old', '30 years old'], ans: 0, evIdx: 1, exp: '"I am twenty years old."' },
-      { q: `3. What does "${w0}" mean in Vietnamese?`, opts: [m0, 'không biết', 'ngày hôm qua'], ans: 0, evIdx: 3, exp: `"${w0}" nghĩa là "${m0}".` },
-      { q: `4. Is Nam happy today?`, opts: ['Yes, he is', 'No, he is sad', 'We do not know'], ans: 0, evIdx: 5, exp: 'Câu cuối: "so I am happy."' }
+      { q: `1. Where does Linh live?`, opts: ['In Da Nang', 'In Hanoi', 'In Hue'], ans: 0, evIdx: 0, exp: 'Câu đầu cho biết: "I live in Da Nang."' },
+      { q: `2. When do they walk together?`, opts: ['In the afternoon', 'At midnight', 'On Sunday only'], ans: 0, evIdx: 3, exp: '"In the afternoon, we walk ... together."' },
+      { q: `3. Vocabulary: What does "${w0}" mean?`, opts: [m0 || w0, 'ngủ muộn', 'mùa đông'], ans: 0, evIdx: 2, exp: `"${w0}" có nghĩa là "${m0}".` },
+      { q: `4. How does Linh feel about her day?`, opts: ['Very happy', 'Tired', 'Angry'], ans: 0, evIdx: 5, exp: 'Câu cuối: "make me very happy."' }
     ];
-    listenText = `Hello! I am Mai. Today we learn ${w0} and ${w1}. ${w0} means ${m0}. Listen and say it with me.`;
-    dictationSentences = [`Hello! I am Mai.`, `Today we learn ${w0} and ${w1}.`, `Listen and say it with me.`];
+    listenText = `Hi, I'm Tom. On weekdays, I get up at seven. I have bread and tea for breakfast, then I take the bus to work. In the evening, I listen to music and relax at home.`;
+    dictationSentences = [
+      `Hi, I'm Tom, and I get up at seven.`,
+      `I take the bus to work.`,
+      `In the evening, I listen to music at home.`
+    ];
     listenQuestions = [
-      { q: `1. Who is speaking?`, opts: ['Mai', 'Ben', 'Nam'], ans: 0, exp: '"Hello! I am Mai."' },
-      { q: `2. Which two words do we learn today?`, opts: [`${w0} and ${w1}`, 'red and blue', 'one and two'], ans: 0, exp: `"Today we learn ${w0} and ${w1}."` }
+      { q: `1. How does Tom go to work?`, opts: ['By bus', 'By train', 'On foot'], ans: 0, exp: '"I take the bus to work."' },
+      { q: `2. What does he do in the evening?`, opts: ['Listens to music and relaxes', 'Cooks for ten people', 'Plays tennis'], ans: 0, exp: '"In the evening, I listen to music and relax at home."' }
     ];
-    writeMinWords = 15;
-    writePrompt = `[A1 · Câu ngắn] Viết 3 câu đơn giản (15–30 từ) về bản thân hoặc "${titleVi}", dùng từ "${w0}" (${m0}).`;
-    speakPrompt = `[A1 · Giao tiếp] Đọc to 3 câu ngắn giới thiệu tên của bạn và đặt 1 câu với "${w0}".`;
-    modelBasic = `Hi, I am An. ${ex0} I like "${w1}".`;
-    modelAdv = `Hello! My name is An. Every day I use "${w0}" and "${w1}".`;
+    writeMinWords = 20;
+    writePrompt = `[A1] Viết 3–4 câu ngắn bằng tiếng Anh về chủ đề "${titleVi}" (${titleEn}), cố gắng dùng từ "${w0}" (${m0}).`;
+    speakPrompt = `[A1] Nói 3 câu đơn giản bằng tiếng Anh về một ngày bình thường của bạn, dùng "${w0}" hoặc "${w1}".`;
+    modelBasic = `Hello! I wake up at seven every day. I eat breakfast and go to work.`;
+    modelAdv = `Good morning! My name is An. I usually start my day at seven and walk to the café.`;
   } else if (band === 'A2') {
-    // True CEFR A2 (English File Elementary / Cambridge KET): Simple Past, Going to, basic connectors
+    // Authentic CEFR A2 (BBC Learning English / English File Elementary): Natural short story or conversation
     readSegments = [
-      { core: `Last Sunday, Lan and her friend went to town.`, mod: '', conn: '' },
-      { core: `They talked about ${titleEn.toLowerCase()}`, mod: 'during their bus ride', conn: '' },
-      { core: `because they wanted to practise English together.`, mod: '', conn: 'cause' },
-      { core: `First, Lan used the word "${w0}" in a short story.`, mod: '', conn: 'add' },
-      { core: `Then her friend asked about "${w1}",`, mod: '', conn: '' },
-      { core: `so they checked the meaning together.`, mod: '', conn: 'cause' }
+      { core: `Last Saturday, Minh and his sister took a morning bus into the city centre`, mod: 'to shop for the weekend', conn: '' },
+      { core: `. On the way, they talked about ${titleEn.toLowerCase()}`, mod: 'while looking out the window', conn: '' },
+      { core: `. After they arrived, they visited a small bookshop opposite the park`, mod: '', conn: 'add' },
+      { core: `and bought two gifts for their parents.`, mod: '', conn: '' },
+      { core: `However, it started to rain at noon,`, mod: '', conn: 'contrast' },
+      { core: `so they stopped at a warm café for hot tea before going home.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Chủ nhật tuần trước, Lan và bạn đi vào phố. Họ nói về ${titleVi.toLowerCase()} trên xe buýt vì muốn luyện tiếng Anh cùng nhau. Đầu tiên, Lan dùng từ "${w0}" (${m0}) trong một câu chuyện ngắn. Sau đó bạn cô ấy hỏi về "${w1}" (${m1}), nên cả hai cùng tra nghĩa.`;
+    readVi = `Thứ Bảy tuần trước, Minh và em gái bắt xe buýt sáng vào trung tâm thành phố. Trên đường đi họ trò chuyện về ${titleVi.toLowerCase()}. Sau khi tới nơi, họ ghé hiệu sách nhỏ đối diện công viên và mua hai món quà cho bố mẹ. Tuy nhiên trời bắt đầu mưa lúc trưa nên họ ghé quán cà phê uống trà nóng trước khi về nhà.`;
     readQuestions = [
-      { q: `1. When did Lan and her friend go to town?`, opts: ['Last Sunday', 'Yesterday morning', 'Next Friday'], ans: 0, evIdx: 0, exp: '"Last Sunday, Lan and her friend went to town."' },
-      { q: `2. Why did they practise English on the bus?`, opts: ['They wanted to practise together', 'They lost their ticket', 'The bus was late'], ans: 0, evIdx: 2, exp: '"because they wanted to practise English together."' },
-      { q: `3. What does "${w0}" mean?`, opts: [m0, 'không liên quan', 'đi ngủ'], ans: 0, evIdx: 3, exp: `"${w0}" = ${m0}.` }
+      { q: `1. How did Minh and his sister travel to the city centre?`, opts: ['By bus', 'By train', 'By bicycle'], ans: 0, evIdx: 0, exp: '"took a morning bus into the city centre".' },
+      { q: `2. Where was the bookshop located?`, opts: ['Opposite the park', 'Inside the train station', 'Next to the airport'], ans: 0, evIdx: 2, exp: '"opposite the park".' },
+      { q: `3. Why did they stop at a café at noon?`, opts: ['Because it started to rain', 'Because they were lost', 'Because the bus broke down'], ans: 0, evIdx: 4, exp: '"it started to rain at noon, so they stopped at a warm café".' }
     ];
-    listenText = `Last weekend, I met my classmate at a café. We practised ${w0} and ${w1}. Next Saturday, we are going to study ${w2} together.`;
-    dictationSentences = [`Last weekend, I met my classmate at a café.`, `We practised ${w0} and ${w1}.`, `Next Saturday, we are going to study ${w2}.`];
+    listenText = `Excuse me, is the museum far from here? Not really. Walk straight past the bakery and turn left at the traffic lights. It is right next to the post office and takes about ten minutes on foot.`;
+    dictationSentences = [
+      `Walk straight past the bakery and turn left at the traffic lights.`,
+      `It is right next to the post office.`,
+      `It takes about ten minutes on foot.`
+    ];
     listenQuestions = [
-      { q: `1. Where did the speaker meet their classmate?`, opts: ['At a café', 'At a hospital', 'At the airport'], ans: 0, exp: '"met my classmate at a café".' },
-      { q: `2. What are they going to study next Saturday?`, opts: [w2, 'cooking', 'swimming'], ans: 0, exp: `"we are going to study ${w2}".` }
+      { q: `1. Where should the visitor turn left?`, opts: ['At the traffic lights', 'At the hotel', 'At the river'], ans: 0, exp: '"turn left at the traffic lights".' },
+      { q: `2. How long is the walk?`, opts: ['About ten minutes', 'Thirty minutes', 'One hour'], ans: 0, exp: '"takes about ten minutes on foot".' }
     ];
-    writeMinWords = 35;
-    writePrompt = `[A2 · Đoạn ngắn] Viết 4–5 câu (35–60 từ) kể về 1 việc bạn đã làm cuối tuần qua liên quan đến "${titleVi}", dùng "${w0}" và "${w1}".`;
-    speakPrompt = `[A2 · Hội thoại] Kể trong 30 giây về trải nghiệm của bạn với "${titleVi}", dùng thì Quá khứ đơn.`;
-    modelBasic = `Last week, I learned about ${titleEn.toLowerCase()}. I used "${w0}" and "${w1}" in my notebook.`;
-    modelAdv = `Last Sunday, I spent twenty minutes practising ${titleEn.toLowerCase()} because I want to improve my speaking.`;
+    writeMinWords = 40;
+    writePrompt = `[A2] Viết 4–5 câu (40–65 từ) kể về một trải nghiệm cuối tuần liên quan đến "${titleVi}" (${titleEn}).`;
+    speakPrompt = `[A2] Kể ngắn gọn trong 40 giây về lần gần nhất bạn làm gì đó liên quan đến "${titleVi}".`;
+    modelBasic = `Last weekend, I went to a quiet café with my classmate. We drank tea and talked about our plans.`;
+    modelAdv = `Last Saturday morning, I took the bus to town because I wanted to buy a birthday gift for my mother.`;
   } else if (band === 'B1') {
+    // Authentic CEFR B1 (VOA Learning English / Cambridge PET): Magazine-style lifestyle article
     readSegments = [
-      { core: `Many learners find ${titleEn.toLowerCase()} challenging at first`, mod: 'especially when studying alone', conn: '' },
-      { core: `because they try to memorise isolated words.`, mod: '', conn: 'cause' },
-      { core: `However, using "${w0}" and "${w1}" in personal examples helps a lot.`, mod: '', conn: 'contrast' },
-      { core: `If you practise for fifteen minutes daily, your confidence will grow steadily.`, mod: '', conn: 'cause' }
+      { core: `In recent years, many young professionals have reconsidered how they approach ${titleEn.toLowerCase()}`, mod: 'amid busier work schedules', conn: '' },
+      { core: `. Rather than making drastic changes overnight, behavioural coaches recommend starting with small, realistic steps`, mod: 'that fit naturally into an existing routine', conn: 'add' },
+      { core: `. For instance, dedicating just fifteen quiet minutes each morning can noticeably improve focus`, mod: 'without causing burnout', conn: 'add' },
+      { core: `. Nevertheless, consistency remains the hardest part`, mod: 'especially during stressful weeks', conn: 'contrast' },
+      { core: `, so tracking daily progress often keeps motivation alive.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Nhiều người học thấy chủ đề ${titleVi.toLowerCase()} ban đầu hơi khó vì họ cố nhớ từng từ riêng lẻ. Tuy nhiên, dùng "${w0}" (${m0}) và "${w1}" (${m1}) trong ví dụ cá nhân giúp ích rất nhiều.`;
+    readVi = `Trong những năm gần đây, nhiều người trẻ đã cân nhắc lại cách tiếp cận ${titleVi.toLowerCase()} giữa lịch làm việc bận rộn. Thay vì thay đổi đột ngột, các chuyên gia khuyên nên bắt đầu bằng những bước nhỏ thực tế. Chẳng hạn, dành 15 phút yên tĩnh mỗi sáng giúp cải thiện sự tập trung rõ rệt mà không bị kiệt sức.`;
     readQuestions = [
-      { q: `1. Why do many learners struggle at first?`, opts: ['They memorise isolated words', 'They study with friends', 'The lessons are too short'], ans: 0, evIdx: 1, exp: '"because they try to memorise isolated words."' },
-      { q: `2. True / False: Fifteen minutes of daily practice builds confidence.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 0, evIdx: 3, exp: 'TRUE — câu cuối khẳng định điều này.' }
+      { q: `1. What do behavioural coaches recommend instead of drastic changes?`, opts: ['Small, realistic steps', 'Working twice as long', 'Skipping morning routines'], ans: 0, evIdx: 1, exp: '"starting with small, realistic steps".' },
+      { q: `2. True / False: Tracking daily progress helps maintain motivation.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 0, evIdx: 4, exp: 'TRUE — "tracking daily progress often keeps motivation alive."' }
     ];
-    listenText = `I used to forget new words quickly. Then I started using ${w0} and ${w1} in short daily messages, and my memory improved.`;
-    dictationSentences = [`I used to forget new words quickly.`, `Then I started using ${w0} and ${w1} in short daily messages.`];
-    listenQuestions = [{ q: 'What helped the speaker remember words better?', opts: ['Using them in short daily messages', 'Writing 100 words a night', 'Reading silently'], ans: 0, exp: '"using ... in short daily messages".' }];
-    writeMinWords = 90;
-    writePrompt = `[B1 · Đoạn 90–130 từ] Nêu 1 khó khăn và 1 giải pháp thực tế về chủ đề "${titleVi}" (${titleEn}), vận dụng "${w0}" và "${w1}".`;
-    speakPrompt = `[B1 · Part 2] Nói 1 phút về trải nghiệm hoặc quan điểm của bạn với "${titleVi}".`;
-    modelBasic = `In my experience, ${titleEn.toLowerCase()} becomes much easier when we practise "${w0}" in real sentences.`;
-    modelAdv = `Although ${titleEn.toLowerCase()} requires steady effort, linking "${w0}" and "${w1}" to daily routines yields clear progress.`;
+    listenText = `I used to leave all my reading until Sunday night, when I was already exhausted. A colleague suggested doing one short exercise on my morning commute instead. Within three weeks, the habit felt completely natural.`;
+    dictationSentences = [
+      `I used to leave all my reading until Sunday night.`,
+      `A colleague suggested doing one short exercise on my morning commute.`,
+      `Within three weeks, the habit felt completely natural.`
+    ];
+    listenQuestions = [
+      { q: `1. Why did the old Sunday routine fail?`, opts: ['The speaker was already exhausted', 'The library was closed', 'The bus was too noisy'], ans: 0, exp: '"when I was already exhausted".' }
+    ];
+    writeMinWords = 100;
+    writePrompt = `[B1 · 100–140 từ] Viết một đoạn văn ngắn chia sẻ quan điểm của bạn về "${titleVi}" (${titleEn}) kèm 1 ví dụ thực tế.`;
+    speakPrompt = `[B1 · Part 2] Trình bày trong 1 phút về trải nghiệm của bạn với "${titleVi}".`;
+    modelBasic = `Building a steady routine takes patience, but fifteen minutes each morning can make a clear difference over time.`;
+    modelAdv = `Although busy schedules often disrupt personal goals, pairing a short daily task with morning coffee makes consistency far more achievable.`;
   } else {
-    // B2, C1, C2 Academic / IELTS
+    // Authentic CEFR B2-C2 (The Economist / Guardian / IELTS Academic Reading excerpt)
     readSegments = [
-      { core: `Evaluating ${titleEn.toLowerCase()} requires balancing immediate benefits against long-term trade-offs`, mod: `within ${band} academic discourse`, conn: '' },
-      { core: `. Specifically, concepts such as "${w0}" and "${w1}" reveal how systemic choices shape outcomes.`, mod: '', conn: 'add' },
-      { core: `However, superficial reforms often fail`, mod: 'when underlying incentives remain misaligned', conn: 'contrast' },
-      { core: `. Consequently, policies grounded in empirical evidence prove far more sustainable.`, mod: '', conn: 'cause' }
+      { core: `Public debates surrounding ${titleEn.toLowerCase()} frequently pit short-term convenience against long-term resilience`, mod: `in fast-growing urban economies`, conn: '' },
+      { core: `. Recent municipal trials indicate that targeted reforms yield measurable benefits`, mod: 'when accompanied by transparent public consultation', conn: 'add' },
+      { core: `. However, critics caution that poorly designed rules can displace costs onto vulnerable communities`, mod: 'who lack affordable alternatives', conn: 'contrast' },
+      { core: `. Consequently, researchers argue that empirical evaluation—rather than political slogans—must guide permanent policy.`, mod: '', conn: 'cause' }
     ];
-    readVi = `Đánh giá vấn đề ${titleVi.toLowerCase()} đòi hỏi cân bằng lợi ích trước mắt với các đánh đổi dài hạn. Cụ thể, các khái niệm như "${w0}" (${m0}) và "${w1}" (${m1}) cho thấy cách các lựa chọn hệ thống định hình kết quả.`;
+    readVi = `Các cuộc tranh luận công khai về ${titleVi.toLowerCase()} thường đặt sự tiện lợi ngắn hạn đối đầu với sức chống chịu dài hạn. Các thử nghiệm đô thị gần đây cho thấy cải cách có mục tiêu mang lại lợi ích đo lường được khi đi kèm tham vấn minh bạch.`;
     readQuestions = [
-      { q: `1. Why do superficial reforms often fail according to the passage?`, opts: ['Underlying incentives remain misaligned', 'Evidence is too abundant', 'Costs are always zero'], ans: 0, evIdx: 2, exp: '"when underlying incentives remain misaligned".' },
-      { q: `2. TRUE / FALSE / NOT GIVEN: Policies based on empirical evidence are more sustainable.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 0, evIdx: 3, exp: 'TRUE — câu cuối nêu rõ điều này.' }
+      { q: `1. When do targeted reforms produce measurable benefits according to the article?`, opts: ['When paired with transparent public consultation', 'When implemented without any trial', 'Only when costs are ignored'], ans: 0, evIdx: 1, exp: '"when accompanied by transparent public consultation".' },
+      { q: `2. TRUE / FALSE / NOT GIVEN: Critics believe poorly designed rules never affect vulnerable groups.`, opts: ['FALSE', 'TRUE', 'NOT GIVEN'], ans: 0, evIdx: 2, exp: 'FALSE — bài báo nêu rõ quy định kém có thể đẩy chi phí sang các nhóm dễ tổn thương.' }
     ];
-    listenText = `When analysing ${titleEn.toLowerCase()}, researchers emphasise "${w0}" and "${w1}". Without empirical scrutiny, well-intentioned policies may produce unintended ramifications.`;
-    dictationSentences = [`When analysing ${titleEn.toLowerCase()}, researchers emphasise ${w0} and ${w1}.`, `Without empirical scrutiny, policies may produce unintended ramifications.`];
-    listenQuestions = [{ q: 'What can happen without empirical scrutiny?', opts: ['Unintended ramifications', 'Instant perfection', 'Zero cost'], ans: 0, exp: '"may produce unintended ramifications".' }];
+    listenText = `While pilot schemes often generate encouraging headlines, their true test comes under ordinary commercial pressure. Without independent data collection, policymakers risk mistaking temporary novelty for lasting structural progress.`;
+    dictationSentences = [
+      `While pilot schemes often generate encouraging headlines, their true test comes under ordinary pressure.`,
+      `Without independent data collection, policymakers risk mistaking novelty for lasting progress.`
+    ];
+    listenQuestions = [
+      { q: `1. What is needed to avoid mistaking novelty for lasting progress?`, opts: ['Independent data collection', 'More encouraging headlines', 'Shorter trials'], ans: 0, exp: '"Without independent data collection..."' }
+    ];
     writeMinWords = band === 'B2' ? 150 : 230;
-    writePrompt = `[${band} IELTS Task 2 · ${writeMinWords}+ từ] Trình bày quan điểm và phân tích 2 chiều về "${titleVi}" (${titleEn}), sử dụng "${w0}" và "${w1}".`;
-    speakPrompt = `[${band} IELTS Part 3] Phân tích lợi ích, đánh đổi và giải pháp cho vấn đề "${titleVi}".`;
-    modelBasic = `While ${titleEn.toLowerCase()} offers clear benefits, policymakers must address "${w0}" carefully.`;
-    modelAdv = `Only by integrating "${w0}" with transparent oversight can societies mitigate the risks associated with ${titleEn.toLowerCase()}.`;
+    writePrompt = `[${band} IELTS Task 2 · ${writeMinWords}+ từ] Phân tích 2 chiều về chủ đề "${titleVi}" (${titleEn}) và đưa ra quan điểm cá nhân.`;
+    speakPrompt = `[${band} IELTS Part 3] Thảo luận các đánh đổi và giải pháp dài hạn liên quan đến "${titleVi}".`;
+    modelBasic = `While policies on ${titleEn.toLowerCase()} offer clear benefits, authorities must evaluate their social impact carefully.`;
+    modelAdv = `Only by pairing innovation with empirical oversight can cities realise durable gains without marginalising vulnerable residents.`;
   }
 
   return {
@@ -1116,8 +1190,6 @@ function getTopicLesson(topicOrPack) {
     writePrompt, writeMinWords, speakPrompt, modelBasic, modelAdv
   };
 }
-
-
 function getTenseEnriched(t) {
   const readQs = [...(t.readQs || [])];
   if (readQs.length < 3) {
@@ -1426,48 +1498,54 @@ const SkillGen = {
   pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; },
 
   generateReadingVariant(words, topicTitle, band) {
+    const enTitle = TOPIC_EN_MAP[topicTitle] || (/[a-zA-Z]/.test(topicTitle) && !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(topicTitle) ? topicTitle : 'Everyday Life');
     const pool = QuizGen.shuffle(words && words.length >= 2 ? words : Store.allWords().filter(w => w.band === band));
-    const w0 = pool[0]?.w || 'practice', m0 = pool[0]?.vi || 'thực hành';
-    const w1 = pool[1]?.w || 'daily', m1 = pool[1]?.vi || 'hàng ngày';
-    const w2 = pool[2]?.w || 'learn', m2 = pool[2]?.vi || 'học';
+    const w0 = pool[0]?.w || 'coffee', m0 = pool[0]?.vi || 'cà phê';
+    const w1 = pool[1]?.w || 'friend', w2 = pool[2]?.w || 'morning';
     const isBasic = band === 'A1' || band === 'A2';
+
     const readSegments = isBasic ? [
-      { core: `In this new exercise on "${topicTitle}", we focus on "${w0}" and "${w1}".`, mod: '', conn: '' },
-      { core: `Many learners use "${w0}" when they talk with friends`, mod: `especially at level ${band}`, conn: '' },
-      { core: `because it makes their meaning clear and natural.`, mod: '', conn: 'cause' },
-      { core: `In addition, "${w2}" helps you build longer sentences`, mod: 'in just five minutes a day', conn: 'add' },
-      { core: `. However, skipping practice makes you forget quickly,`, mod: 'even with easy words', conn: 'contrast' },
-      { core: `so review both "${w0}" and "${w1}" aloud tonight.`, mod: '', conn: 'cause' }
+      { core: `On Saturday morning, Anna meets her friend at a quiet café.`, mod: '', conn: '' },
+      { core: `They talk about ${enTitle.toLowerCase()} over a cup of warm tea.`, mod: '', conn: '' },
+      { core: `Anna likes the weekend`, mod: 'because she has free time', conn: 'cause' },
+      { core: `, and she often walks in the park before lunch.`, mod: '', conn: 'add' },
+      { core: `However, it is cloudy today,`, mod: '', conn: 'contrast' },
+      { core: `so they stay inside and read together.`, mod: '', conn: 'cause' }
     ] : [
-      { core: `A fresh perspective on "${topicTitle}" highlights the link between "${w0}" and "${w1}".`, mod: `across ${band} contexts`, conn: '' },
-      { core: `Evidence suggests that applying "${w2}" thoughtfully improves communication`, mod: 'even under time pressure', conn: 'add' },
-      { core: `. However, relying on passive reading alone limits active recall,`, mod: 'as cognitive studies show', conn: 'contrast' },
-      { core: `therefore learners should test themselves with varied sentences.`, mod: '', conn: 'cause' }
+      { core: `Recent reporting on ${enTitle.toLowerCase()} reveals a clear shift in how communities balance convenience with sustainability.`, mod: '', conn: '' },
+      { core: `Local surveys show that practical habits—such as planning ahead—improve daily efficiency`, mod: 'even during busy seasons', conn: 'add' },
+      { core: `. Nevertheless, lasting progress depends on consistent effort`, mod: 'rather than short-lived enthusiasm', conn: 'contrast' },
+      { core: `, which explains why clear benchmarks matter.`, mod: '', conn: 'cause' }
     ];
-    const readQuestions = QuizGen.shuffle([
-      { q: `What does "${w0}" mean in this context?`, opts: QuizGen.shuffle([m0, 'không liên quan', 'luôn luôn sai']), ans: 0, evIdx: 1, exp: `"${w0}" có nghĩa là "${m0}".` },
-      { q: `Why should you review "${w0}" and "${w1}" aloud?`, opts: QuizGen.shuffle(['Because skipping practice causes quick forgetting', 'To finish without reading', 'Because listening is unnecessary']), ans: 0, evIdx: 4, exp: 'Nếu bỏ qua luyện tập sẽ nhanh quên.' },
-      { q: `True / False: Passive reading alone is enough for active recall.`, opts: ['FALSE', 'TRUE', 'NOT GIVEN'], ans: 0, evIdx: 2, exp: 'FALSE — bài đọc khuyên cần tự kiểm tra và thực hành chủ động.' }
-    ]).map(q => {
-      if (q.opts[0] === 'FALSE') return q;
-      const correct = q.opts.find(o => o === m0 || o.startsWith('Because skipping'));
-      return { ...q, ans: q.opts.indexOf(correct) };
-    });
+
+    const readQuestions = isBasic ? [
+      { q: `1. Where does Anna meet her friend on Saturday morning?`, opts: ['At a quiet café', 'At the airport', 'In a hospital'], ans: 0, evIdx: 0, exp: '"Anna meets her friend at a quiet café."' },
+      { q: `2. Why do they stay inside today?`, opts: ['Because it is cloudy', 'Because the park is closed', 'Because they are late'], ans: 0, evIdx: 4, exp: '"it is cloudy today, so they stay inside".' },
+      { q: `3. True / False: Anna dislikes the weekend.`, opts: ['FALSE', 'TRUE', 'NOT GIVEN'], ans: 0, evIdx: 2, exp: 'FALSE — "Anna likes the weekend".' }
+    ] : [
+      { q: `1. What does lasting progress depend on according to the excerpt?`, opts: ['Consistent effort', 'Short-lived enthusiasm', 'Ignoring benchmarks'], ans: 0, evIdx: 2, exp: '"lasting progress depends on consistent effort".' },
+      { q: `2. True / False: Clear benchmarks help explain why consistency matters.`, opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 0, evIdx: 3, exp: 'TRUE — câu cuối khẳng định điều này.' }
+    ];
     return { readSegments, readQuestions };
   },
 
   generateListeningVariant(words, topicTitle, band) {
-    const pool = QuizGen.shuffle(words && words.length >= 2 ? words : Store.allWords().filter(w => w.band === band));
-    const w0 = pool[0]?.w || 'morning', w1 = pool[1]?.w || 'coffee', w2 = pool[2]?.w || 'study';
-    const sents = [
-      `Today we practise ${w0} and ${w1} in real life.`,
-      `Can you use ${w2} in a clear sentence today?`,
-      `Listen carefully and repeat each phrase aloud.`
+    const isBasic = band === 'A1' || band === 'A2';
+    const sents = isBasic ? [
+      `Hi, I am David, and I work in a small bookstore.`,
+      `Every morning, I open the shop at eight o'clock.`,
+      `I like my job because the customers are very friendly.`
+    ] : [
+      `Urban planners increasingly recognise that small, testable pilots outperform rigid master plans.`,
+      `By collecting feedback early, councils can adjust bus routes before making permanent changes.`,
+      `Clear communication builds public trust over time.`
     ];
     const listenText = sents.join(' ');
-    const listenQuestions = [
-      { q: `Which words are practised in this new audio?`, opts: [`${w0} and ${w1}`, 'never and yesterday', 'table and chair only'], ans: 0, exp: `Bài nghe luyện tập "${w0}" và "${w1}".` },
-      { q: `What should you do after listening carefully?`, opts: ['Repeat each phrase aloud', 'Turn off audio immediately', 'Skip spelling'], ans: 0, exp: 'Câu cuối nhắc: "repeat each phrase aloud".' }
+    const listenQuestions = isBasic ? [
+      { q: `1. Where does David work?`, opts: ['In a small bookstore', 'In a bank', 'At a train station'], ans: 0, exp: '"I work in a small bookstore."' },
+      { q: `2. What time does he open the shop?`, opts: ['At eight o’clock', 'At six o’clock', 'At ten o’clock'], ans: 0, exp: '"I open the shop at eight o’clock."' }
+    ] : [
+      { q: `1. Why do planners collect feedback early?`, opts: ['To adjust routes before permanent changes', 'To delay every project', 'To avoid public discussion'], ans: 0, exp: '"adjust bus routes before making permanent changes".' }
     ];
     return { listenText, dictationSentences: sents, listenQuestions };
   },
