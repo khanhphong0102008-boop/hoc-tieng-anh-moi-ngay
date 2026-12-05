@@ -1277,6 +1277,88 @@ function getTopicLesson(topicOrPack) {
     listenQuestions: (res.listenQuestions || []).map(shuf)
   };
 }
+
+const GRAMMAR_EXTRA_PRACTICE = {
+  t1: [
+    { type: 'rewrite', q: 'Chuyển câu sau sang thể phủ định: "She works in a hospital."', ans: ["She doesn't work in a hospital.", "She does not work in a hospital."], hint: 'Dùng trợ động từ doesn\'t + V nguyên mẫu', exp: 'Ngôi She dùng doesn\'t + work (bỏ -s ở động từ chính).' },
+    { type: 'rewrite', q: 'Chuyển câu sau sang câu hỏi nghi vấn (Yes/No): "They live in Da Nang."', ans: ["Do they live in Da Nang?"], hint: 'Đưa Do lên đầu câu', exp: 'Chủ ngữ They ở Hiện tại đơn dùng trợ động từ Do ở đầu câu.' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Cô ấy luôn uống trà vào buổi sáng):', words: ['morning.', 'tea', 'always', 'the', 'She', 'in', 'drinks'], ans: 'She always drinks tea in the morning.', exp: 'Trạng từ tần suất (always) đứng trước động từ thường (drinks).' },
+    { type: 'error', q: 'Tìm và sửa 1 từ sai trong câu: "My brother don\'t like spicy food."', ans: ["doesn't", "does not"], exp: 'Chủ ngữ ngôi 3 số ít (My brother) phải dùng doesn\'t thay vì don\'t.' }
+  ],
+  t2: [
+    { type: 'rewrite', q: 'Chuyển sang thể phủ định: "He is reading a book now."', ans: ["He isn't reading a book now.", "He is not reading a book now."], hint: 'Thêm not sau is', exp: 'Hiện tại tiếp diễn phủ định: S + is/am/are + not + V-ing.' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Chúng tôi đang chuẩn bị bữa tối ngay lúc này):', words: ['now.', 'preparing', 'right', 'are', 'dinner', 'We'], ans: 'We are preparing dinner right now.', exp: 'Cấu trúc Hiện tại tiếp diễn: We + are + preparing + dinner + right now.' },
+    { type: 'error', q: 'Tìm và sửa 1 lỗi sai trong câu: "Look! The children is playing in the yard."', ans: ["are"], exp: 'The children là danh từ số nhiều nên đi với are.' }
+  ],
+  t3: [
+    { type: 'rewrite', q: 'Viết lại câu giữ nguyên nghĩa (dùng "have lived"): "I started living in Hue three years ago."', ans: ["I have lived in Hue for three years.", "I've lived in Hue for three years."], hint: 'ago -> for + khoảng thời gian', exp: 'Hành động bắt đầu trong quá khứ và kéo dài đến hiện tại dùng Hiện tại hoàn thành với for.' },
+    { type: 'rewrite', q: 'Viết lại câu dùng "never ... before": "This is the first time I have visited Japan."', ans: ["I have never visited Japan before.", "I've never visited Japan before."], hint: 'S + have/has + never + V3/ed + before', exp: 'Mẫu câu kinh điển chuyển từ "the first time" sang "never ... before".' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Cô ấy vừa mới hoàn thành bài tập):', words: ['her', 'just', 'finished', 'has', 'homework.', 'She'], ans: 'She has just finished her homework.', exp: 'Trạng từ just đứng giữa trợ động từ has và động từ V3 (finished).' }
+  ],
+  t4: [
+    { type: 'rewrite', q: 'Viết lại câu nhấn mạnh quá trình liên tục (dùng "have been studying"): "I started studying English two hours ago and I am still studying."', ans: ["I have been studying English for two hours.", "I've been studying English for two hours."], hint: 'S + have/has been + V-ing + for...', exp: 'Nhấn mạnh tính liên tục kéo dài đến hiện tại dùng Hiện tại hoàn thành tiếp diễn.' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Trời đã mưa suốt từ sáng):', words: ['morning.', 'raining', 'has', 'since', 'It', 'been'], ans: 'It has been raining since morning.', exp: 'Cấu trúc: It + has been + V-ing + since + mốc thời gian.' }
+  ],
+  t5: [
+    { type: 'rewrite', q: 'Chuyển sang thể phủ định: "He went to the market yesterday."', ans: ["He didn't go to the market yesterday.", "He did not go to the market yesterday."], hint: 'Dùng didn\'t + V nguyên mẫu (go)', exp: 'Trong câu phủ định Quá khứ đơn, động từ chính đưa về nguyên mẫu (go, không dùng went).' },
+    { type: 'rewrite', q: 'Chuyển sang câu hỏi nghi vấn: "She bought a new notebook last week."', ans: ["Did she buy a new notebook last week?"], hint: 'Did + S + V nguyên mẫu?', exp: 'Câu hỏi Quá khứ đơn: Did + she + buy...' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Họ đã đến sân ga lúc 8 giờ):', words: ['at', 'arrived', 'eight.', 'station', 'the', 'They', 'at'], ans: 'They arrived at the station at eight.', exp: 'Quá khứ đơn: S + V-ed + địa điểm + thời gian.' },
+    { type: 'error', q: 'Tìm và sửa 1 từ sai trong câu: "Did you saw the movie last night?"', ans: ["see"], exp: 'Sau trợ động từ Did, động từ chính phải ở dạng nguyên mẫu (see).' }
+  ],
+  t6: [
+    { type: 'rewrite', q: 'Nối 2 câu dùng "when": "I was cooking dinner. The phone rang."', ans: ["I was cooking dinner when the phone rang.", "When the phone rang, I was cooking dinner."], hint: 'Hành động đang diễn ra (Past Continuous) + when + hành động xen vào (Past Simple)', exp: 'Việc đang nấu ăn là nền (was cooking), tiếng chuông xen vào (rang).' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Lúc 9 giờ tối qua tôi đang đọc sách):', words: ['reading', 'last', 'at', 'was', 'nine', 'night.', 'I'], ans: 'I was reading at nine last night.', exp: 'Thời điểm xác định trong quá khứ (at nine last night) dùng Past Continuous.' }
+  ],
+  t7: [
+    { type: 'rewrite', q: 'Nối 2 câu dùng "before": "The train left. Then we arrived at the station."', ans: ["The train had left before we arrived at the station.", "Before we arrived at the station, the train had left."], hint: 'Việc xảy ra trước dùng Quá khứ hoàn thành (had + V3)', exp: 'Tàu rời đi trước khi chúng tôi tới -> The train had left.' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Cô ấy đã hoàn tất báo cáo trước khi họp):', words: ['the', 'before', 'finished', 'had', 'meeting.', 'report', 'She', 'the'], ans: 'She had finished the report before the meeting.', exp: 'Hành động hoàn tất trước mốc quá khứ dùng had + V3.' }
+  ],
+  t8: [
+    { type: 'rewrite', q: 'Viết lại câu nhấn mạnh quá trình trước mốc quá khứ (dùng "had been waiting"): "We waited for 40 minutes, and then the bus finally came."', ans: ["We had been waiting for 40 minutes before the bus finally came.", "We had been waiting for 40 minutes when the bus finally came."], hint: 'S + had been + V-ing + for 40 minutes...', exp: 'Nhấn mạnh hành động kéo dài liên tục trước một sự kiện quá khứ.' }
+  ],
+  t9: [
+    { type: 'rewrite', q: 'Chuyển sang thể phủ định: "She will attend the meeting tomorrow."', ans: ["She won't attend the meeting tomorrow.", "She will not attend the meeting tomorrow."], hint: 'will not = won\'t', exp: 'Tương lai đơn phủ định: S + will not (won\'t) + V nguyên mẫu.' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Tôi sẽ gọi lại cho bạn sau):', words: ['later.', 'call', 'back', 'will', 'you', 'I'], ans: 'I will call you back later.', exp: 'Cấu trúc: I + will + call + you + back + later.' }
+  ],
+  t10: [
+    { type: 'rewrite', q: 'Hoàn thành câu ở Tương lai tiếp diễn: "At 8 p.m. tomorrow / we / fly / to Tokyo."', ans: ["At 8 p.m. tomorrow, we will be flying to Tokyo.", "At 8 p.m. tomorrow we will be flying to Tokyo.", "We will be flying to Tokyo at 8 p.m. tomorrow."], hint: 'will be + V-ing', exp: 'Hành động đang diễn ra tại thời điểm xác định trong tương lai dùng will be + V-ing.' }
+  ],
+  t11: [
+    { type: 'rewrite', q: 'Viết lại câu dùng "By next month": "She will finish her course before next month."', ans: ["By next month, she will have finished her course.", "She will have finished her course by next month."], hint: 'By + mốc tương lai -> will have + V3', exp: 'Hoàn tất trước một mốc tương lai dùng Tương lai hoàn thành.' }
+  ],
+  t12: [
+    { type: 'rewrite', q: 'Viết lại câu nhấn mạnh thời lượng đến mốc tương lai: "By June, I / work / here / for five years."', ans: ["By June, I will have been working here for five years.", "I will have been working here for five years by June."], hint: 'will have been + V-ing + for...', exp: 'Tương lai hoàn thành tiếp diễn nhấn mạnh độ dài quá trình đến mốc tương lai.' }
+  ],
+  'g-a1-2': [
+    { type: 'rewrite', q: 'Viết lại câu dùng "There are": "My house has three bedrooms."', ans: ["There are three bedrooms in my house."], hint: 'There are + danh từ số nhiều + in + địa điểm', exp: 'Chuyển đổi sở hữu (has) sang cấu trúc miêu tả tồn tại (There are).' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Có một quán cà phê ở góc đường):', words: ['the', 'on', 'a', 'is', 'café', 'corner.', 'There'], ans: 'There is a café on the corner.', exp: 'Danh từ số ít (a café) dùng There is + giới từ on the corner.' },
+    { type: 'error', q: 'Tìm và sửa 1 từ sai trong câu: "I usually wake up in six o\'clock."', ans: ["at"], exp: 'Trước giờ cụ thể (six o\'clock) luôn dùng giới từ at.' }
+  ],
+  'g-a2-1': [
+    { type: 'rewrite', q: 'Viết lại câu dùng so sánh hơn ("cheaper"): "This jacket is more expensive than that shirt."', ans: ["That shirt is cheaper than this jacket."], hint: 'Đổi chủ ngữ That shirt lên đầu', exp: 'A đắt hơn B đồng nghĩa với B rẻ hơn A (cheaper than).' },
+    { type: 'rewrite', q: 'Viết lại câu dùng "used to": "He walked to school when he was ten, but now he takes a bus."', ans: ["He used to walk to school when he was ten.", "He used to walk to school."], hint: 'used to + V nguyên mẫu', exp: 'Thói quen trong quá khứ nay không còn nữa dùng used to + V.' },
+    { type: 'error', q: 'Tìm và sửa 1 từ sai trong câu: "This book is more better than the old one."', ans: ["better"], exp: 'better đã là dạng so sánh hơn của good, không thêm more.' }
+  ],
+  'g-b1-1': [
+    { type: 'rewrite', q: 'Viết lại câu dùng "avoid": "We should not eat too much sugar."', ans: ["We should avoid eating too much sugar."], hint: 'avoid + V-ing', exp: 'Sau động từ avoid luôn dùng danh động từ (V-ing).' },
+    { type: 'scramble', q: 'Sắp xếp thành câu hoàn chỉnh (Việc đọc sách mỗi ngày giúp cải thiện vốn từ):', words: ['improves', 'every', 'vocabulary.', 'day', 'Reading', 'books'], ans: 'Reading books every day improves vocabulary.', exp: 'Chủ ngữ V-ing số ít (Reading books) chia động từ thêm -s (improves).' },
+    { type: 'error', q: 'Tìm và sửa 1 từ sai trong câu: "The list of new words are very useful."', ans: ["is"], exp: 'Chủ ngữ chính là "The list" (số ít), không bị đánh lừa bởi "words".' }
+  ],
+  'g-b2-1': [
+    { type: 'rewrite', q: 'Chuyển sang câu bị động: "The council built a new library last year."', ans: ["A new library was built by the council last year.", "A new library was built last year."], hint: 'was/were + V3', exp: 'Câu bị động Quá khứ đơn: A new library (số ít) + was built.' },
+    { type: 'rewrite', q: 'Nối 2 câu bằng mệnh đề quan hệ ("which"): "Electric buses reduce noise. They run on clean energy."', ans: ["Electric buses, which run on clean energy, reduce noise.", "Electric buses which run on clean energy reduce noise."], hint: 'Dùng which thay cho They', exp: 'Dùng đại từ quan hệ which bổ sung thông tin cho danh từ chỉ vật.' },
+    { type: 'error', q: 'Tìm và sửa 1 từ sai trong câu: "The report writing by the team was clear."', ans: ["written"], exp: 'Rút gọn mệnh đề quan hệ mang nghĩa bị động phải dùng V3 (written).' }
+  ],
+  'g-c1-1': [
+    { type: 'rewrite', q: 'Viết lại câu dùng "Despite": "Although the budget was limited, the clinic expanded its services."', ans: ["Despite the limited budget, the clinic expanded its services.", "Despite having a limited budget, the clinic expanded its services."], hint: 'Despite + cụm danh từ / V-ing', exp: 'Although + mệnh đề chuyển sang Despite + cụm danh từ (the limited budget).' },
+    { type: 'rewrite', q: 'Rút gọn mệnh đề trạng ngữ dùng phân từ ("Having finished"): "After she had analysed the data, she drafted the policy."', ans: ["Having analysed the data, she drafted the policy.", "Having analyzed the data, she drafted the policy."], hint: 'Having + V3, S + V', exp: 'Nhấn mạnh hành động hoàn thành trước cùng chủ ngữ dùng phân từ hoàn thành.' }
+  ],
+  'g-c2-1': [
+    { type: 'rewrite', q: 'Viết lại câu dùng đảo ngữ ("Not only"): "The policy reduced emissions and also lowered transport costs."', ans: ["Not only did the policy reduce emissions, but it also lowered transport costs.", "Not only did the policy reduce emissions but it also lowered transport costs."], hint: 'Not only + did + S + V nguyên mẫu, but... also...', exp: 'Đảo ngữ với Not only đứng đầu câu mượn trợ động từ did + V nguyên mẫu.' },
+    { type: 'rewrite', q: 'Viết lại câu chẻ (Cleft sentence) nhấn mạnh "consistent practice": "Consistent practice drives long-term fluency."', ans: ["It is consistent practice that drives long-term fluency."], hint: 'It is + [thành phần nhấn mạnh] + that + V...', exp: 'Câu chẻ (It is ... that ...) giúp nhấn mạnh trọng tâm lập luận ở Band 8.5–9.0.' }
+  ]
+};
+
 function getTenseEnriched(t) {
   const readQs = [...(t.readQs || [])];
   if (readQs.length < 3) {
@@ -1306,7 +1388,18 @@ function getTenseEnriched(t) {
   ];
   const writeQuickTask = `Bài tập nhanh (1 câu): Tự đặt 1 câu hoàn chỉnh về bản thân sử dụng ${t.name || t.title}.`;
   const speakQuickPrompt = `Phản xạ nhanh (15 giây): Nói to 1 câu khẳng định và 1 câu phủ định dùng ${t.name || t.title}.`;
-  return { ...t, readQs, dictSents, listenQs, writeQuickTask, speakQuickPrompt };
+  const extraQs = GRAMMAR_EXTRA_PRACTICE[t.id] || [];
+  const baseQs = (t.questions || t.grammarQs || []).map(q => q.opts ? SkillGen.shuffleQuestion(q) : q);
+  return {
+    ...t,
+    questions: [...baseQs, ...extraQs],
+    grammarQs: [...baseQs, ...extraQs],
+    readQs: readQs.map(q => SkillGen.shuffleQuestion(q)),
+    dictSents,
+    listenQs: listenQs.map(q => SkillGen.shuffleQuestion(q)),
+    writeQuickTask,
+    speakQuickPrompt
+  };
 }
 
 function getGrammarEnriched(m) {
@@ -1642,7 +1735,46 @@ const AudioEngine = {
 
 const SkillGen = {
   pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; },
-  shuffleQuestion(q) { if (!q.opts || q.opts.length < 2) return q; const correct = q.opts[q.ans]; const opts = QuizGen.shuffle(q.opts); return { ...q, opts, ans: opts.indexOf(correct) }; },
+  _hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; },
+  shuffleQuestion(q) {
+    if (!q || !q.opts || q.opts.length < 2) return q;
+    const correct = q.opts[q.ans];
+    const opts = [...q.opts];
+    let seed = this._hashStr((q.q || '') + '|' + opts.join('|'));
+    for (let i = opts.length - 1; i > 0; i--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return { ...q, opts, ans: opts.indexOf(correct) };
+  },
+  buildClozeFromText(text, words = [], count = 2) {
+    const stop = new Set(['this','that','with','from','they','their','there','have','were','been','will','would','could','should','about','which','when','where','what','because','while','also','very','more','most','some','many','each','into','over','than','then','only','just']);
+    const tokens = String(text || '').match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
+    const wordHints = {};
+    (words || []).forEach(w => { if (w && w.w) wordHints[w.w.toLowerCase()] = w.vi || ''; });
+    const candidates = [];
+    const seen = new Set();
+    for (const tok of tokens) {
+      const low = tok.toLowerCase();
+      if (seen.has(low) || low.length < 4 || stop.has(low)) continue;
+      seen.add(low);
+      candidates.push({ tok, low, priority: wordHints[low] ? 2 : 1, hint: wordHints[low] || `${tok.length} chữ cái` });
+    }
+    candidates.sort((a, b) => b.priority - a.priority);
+    const chosen = candidates.slice(0, count);
+    if (!chosen.length) return { maskedText: text, blanks: [] };
+    let maskedText = String(text || '');
+    const blanks = [];
+    chosen.forEach((c, idx) => {
+      const re = new RegExp(`\\b${c.tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+      if (re.test(maskedText)) {
+        maskedText = maskedText.replace(re, `[${idx + 1}: ______]`);
+        blanks.push({ idx: idx + 1, word: c.tok, hint: c.hint });
+      }
+    });
+    return { maskedText, blanks };
+  },
 
   generateReadingVariant(words, topicTitle, band) {
     const enTitle = TOPIC_EN_MAP[topicTitle] || (/[a-zA-Z]/.test(topicTitle) && !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(topicTitle) ? topicTitle : 'Everyday Life');
@@ -1904,8 +2036,8 @@ const App = {
   tenseState: { gAns: {}, gChecked: {}, rAns: {}, rChecked: false, dictIn: {}, dictRes: {}, wRes: null, sRes: null },
   grammarIdx: 0,
   grammarState: { answers: {}, checked: {} },
-  readState: { simplify: false, conn: false, showVi: false, answers: {}, checked: false, evidenceIdx: null },
-  listenState: { rate: 0.6, dictInputs: {}, dictResults: {}, qAnswers: {}, qChecked: false },
+  readState: { simplify: false, conn: false, showVi: false, answers: {}, checked: false, evidenceIdx: null, clozeIn: {}, clozeChecked: false },
+  listenState: { rate: 0.6, dictInputs: {}, dictResults: {}, qAnswers: {}, qChecked: false, clozeIn: {}, clozeChecked: false },
   writeState: { analysis: null },
   speakState: { recording: false, transcript: '', analysis: null, mediaRecorder: null, audioUrl: null, recognition: null },
   reportTab: 'day',
@@ -2723,6 +2855,24 @@ const App = {
               return `<div class="p-3 rounded-xl border bg-slate-50/50 space-y-2 text-xs"><div class="font-semibold">${q.q}</div>${q.opts.map((o,oI)=>`<button onclick="App.readState.answers[${qI}]=${oI};App.render()" class="w-full text-left px-3 py-1.5 rounded-lg border ${ch?(oI===q.ans?'bg-emerald-50 border-emerald-400 font-semibold':ans===oI?'bg-rose-50 border-rose-400':'bg-white'):ans===oI?'bg-indigo-50 border-indigo-500 font-semibold':'bg-white'}">${o}</button>`).join('')}${ch?`<div class="p-2 rounded bg-amber-50 text-amber-900">${q.exp} <button onclick="App.readState.evidenceIdx=${q.evIdx};App.render()" class="underline font-semibold">Soi dẫn chứng</button></div>`:''}</div>`;
             }).join('')}
             <button onclick="App.checkReading()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Kiểm tra đáp án</button>
+            ${(() => {
+              const rText = u.readSegments.map(sg => sg.core + (sg.mod ? ' ' + sg.mod : '')).join(' ');
+              const cloze = SkillGen.buildClozeFromText(rText, unit.words || [], 2);
+              if (!cloze.blanks.length) return '';
+              const ch = this.readState.clozeChecked;
+              return `
+                <div class="pt-3 border-t space-y-2 text-xs">
+                  <div class="font-bold text-indigo-800">Điền từ vào chỗ trống (Theo bài đọc)</div>
+                  <p class="p-2.5 rounded-xl bg-slate-50 border leading-relaxed">${cloze.maskedText}</p>
+                  ${cloze.blanks.map(b => {
+                    const val = this.readState.clozeIn[b.idx] || '';
+                    const ok = ch && val.trim().toLowerCase() === b.word.toLowerCase();
+                    return `<div class="flex items-center gap-2"><span class="font-bold shrink-0">[${b.idx}]</span><input id="rcloze-${b.idx}" value="${val}" ${ch?'disabled':''} placeholder="Gợi ý: ${b.hint}" class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white" />${ch?`<span class="font-semibold ${ok?'text-emerald-700':'text-amber-700'}">${ok?'Đúng!':b.word}</span>`:''}</div>`;
+                  }).join('')}
+                  <button onclick="App.checkReadCloze()" class="w-full py-2 rounded-xl bg-slate-900 text-white font-semibold">Kiểm tra điền từ</button>
+                </div>
+              `;
+            })()}
             <button onclick="App.currentStep=3;App.nav('listen')" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tiếp tục bước kế tiếp &rarr; Nghe</button>
           </div>
         </div>
@@ -2741,6 +2891,43 @@ const App = {
     const firstWrong = u.readQuestions.findIndex((q, i) => this.readState.answers[i] !== q.ans);
     if (firstWrong >= 0) this.readState.evidenceIdx = u.readQuestions[firstWrong].evIdx;
     this.readState.checked = true; this.render();
+  },
+  checkReadCloze() {
+    const unit = this.getCurrentUnit(), baseU = getTopicLesson(unit);
+    const u = this.skillCustomRead ? { ...baseU, ...this.skillCustomRead } : baseU;
+    const rText = u.readSegments.map(sg => sg.core + (sg.mod ? ' ' + sg.mod : '')).join(' ');
+    const cloze = SkillGen.buildClozeFromText(rText, unit.words || [], 2);
+    let right = 0;
+    cloze.blanks.forEach(b => {
+      const val = (document.getElementById(`rcloze-${b.idx}`)?.value || '').trim();
+      this.readState.clozeIn[b.idx] = val;
+      if (val.toLowerCase() === b.word.toLowerCase()) right++;
+    });
+    if (!this.readState.clozeChecked && cloze.blanks.length) {
+      Store.data.skillStats.read.total += cloze.blanks.length;
+      Store.data.skillStats.read.right += right;
+      Store.logActivity({ xp: right * 8, exercises: cloze.blanks.length, right });
+    }
+    this.readState.clozeChecked = true;
+    this.render();
+  },
+  checkListenCloze() {
+    const unit = this.getCurrentUnit(), baseU = getTopicLesson(unit);
+    const u = this.skillCustomListen ? { ...baseU, ...this.skillCustomListen } : baseU;
+    const cloze = SkillGen.buildClozeFromText(u.listenText, unit.words || [], 2);
+    let right = 0;
+    cloze.blanks.forEach(b => {
+      const val = (document.getElementById(`lcloze-${b.idx}`)?.value || '').trim();
+      this.listenState.clozeIn[b.idx] = val;
+      if (val.toLowerCase() === b.word.toLowerCase()) right++;
+    });
+    if (!this.listenState.clozeChecked && cloze.blanks.length) {
+      Store.data.skillStats.listen.total += cloze.blanks.length;
+      Store.data.skillStats.listen.right += right;
+      Store.logActivity({ xp: right * 8, exercises: cloze.blanks.length, right });
+    }
+    this.listenState.clozeChecked = true;
+    this.render();
   },
 
   viewListening() {
@@ -2768,6 +2955,23 @@ const App = {
               return `<div class="p-3 rounded-xl border bg-slate-50/50 space-y-2 text-xs"><div class="font-semibold">${qI+1}. ${cleanQ}</div>${q.opts.map((o,oI)=>`<button onclick="App.listenState.qAnswers[${qI}]=${oI};App.render()" class="w-full text-left px-3 py-1.5 rounded-lg border ${ch?(oI===q.ans?'bg-emerald-50 border-emerald-400 font-semibold':ans===oI?'bg-rose-50 border-rose-400':'bg-white'):ans===oI?'bg-indigo-50 border-indigo-500 font-semibold':'bg-white'}">${o}</button>`).join('')}${ch?`<div class="p-2 rounded bg-amber-50 text-amber-900">${q.exp}</div>`:''}</div>`;
             }).join('')}
             <button onclick="App.checkListenQ()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Kiểm tra nghe hiểu</button>
+            ${(() => {
+              const cloze = SkillGen.buildClozeFromText(u.listenText, unit.words || [], 2);
+              if (!cloze.blanks.length) return '';
+              const ch = this.listenState.clozeChecked;
+              return `
+                <div class="pt-3 border-t space-y-2 text-xs">
+                  <div class="font-bold text-indigo-800">1b. Nghe &amp; Điền từ còn thiếu</div>
+                  <p class="p-2.5 rounded-xl bg-slate-50 border leading-relaxed">${cloze.maskedText}</p>
+                  ${cloze.blanks.map(b => {
+                    const val = this.listenState.clozeIn[b.idx] || '';
+                    const ok = ch && val.trim().toLowerCase() === b.word.toLowerCase();
+                    return `<div class="flex items-center gap-2"><span class="font-bold shrink-0">[${b.idx}]</span><input id="lcloze-${b.idx}" value="${val}" ${ch?'disabled':''} placeholder="Từ nghe được (${b.hint})" class="flex-1 px-2.5 py-1.5 rounded-lg border bg-white" />${ch?`<span class="font-semibold ${ok?'text-emerald-700':'text-amber-700'}">${ok?'Đúng!':b.word}</span>`:''}</div>`;
+                  }).join('')}
+                  <button onclick="App.checkListenCloze()" class="w-full py-2 rounded-xl bg-slate-900 text-white font-semibold">Kiểm tra điền từ</button>
+                </div>
+              `;
+            })()}
           </div>
           <div class="lg:col-span-7 bg-white rounded-2xl border p-5 space-y-4">
             <h2 class="font-bold text-sm">2. Chép chính tả từng câu (${u.dictationSentences.length} câu)</h2>
@@ -3276,7 +3480,23 @@ const App = {
               const ch = st.gChecked[qI], ans = st.gAns[qI];
               if (q.type === 'fill') {
                 const ok = ch && (ans||'').toLowerCase().trim() === q.ans.toLowerCase();
-                return `<div class="p-3.5 rounded-xl border bg-slate-50/60 space-y-2 text-xs"><div class="font-semibold">Câu ${qI+1}: ${q.q}</div><form onsubmit="App.submitUGFill(event,${qI})" class="flex gap-2"><input id="ugf-${qI}" value="${ans||''}" ${ch?'disabled':''} placeholder="Gõ đáp án..." class="flex-1 px-3 py-2 rounded-lg border bg-white" />${!ch?'<button class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Kiểm tra</button>':''}</form>${ch?`<div class="p-2 rounded ${ok?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900'}"><strong>${ok?'Chính xác!':'Đáp án: '+q.ans}</strong> — ${q.exp}</div>`:''}</div>`;
+                return `<div class="p-3.5 rounded-xl border bg-slate-50/60 space-y-2 text-xs"><div class="font-semibold"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 mr-1.5">Điền từ</span>Câu ${qI+1}: ${q.q}</div><form onsubmit="App.submitUGFill(event,${qI})" class="flex gap-2"><input id="ugf-${qI}" value="${ans||''}" ${ch?'disabled':''} placeholder="Gõ đáp án..." class="flex-1 px-3 py-2 rounded-lg border bg-white" />${!ch?'<button class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Kiểm tra</button>':''}</form>${ch?`<div class="p-2 rounded ${ok?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900'}"><strong>${ok?'Chính xác!':'Đáp án: '+q.ans}</strong> — ${q.exp}</div>`:''}</div>`;
+              }
+              if (q.type === 'rewrite') {
+                const ok = ch && App.matchSentence(ans||'', q.ans);
+                const modelAns = Array.isArray(q.ans) ? q.ans[0] : q.ans;
+                return `<div class="p-3.5 rounded-xl border bg-slate-50/60 space-y-2 text-xs"><div class="font-semibold"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-1.5">Viết lại câu</span>Câu ${qI+1}: ${q.q}</div>${q.hint?`<div class="text-[11px] text-slate-500">Gợi ý: ${q.hint}</div>`:''}<form onsubmit="App.submitUGRewrite(event,${qI})" class="flex flex-col sm:flex-row gap-2"><input id="ugrw-${qI}" value="${(ans||'').replace(/"/g,'&quot;')}" ${ch?'disabled':''} placeholder="Viết lại câu hoàn chỉnh..." class="flex-1 px-3 py-2 rounded-lg border bg-white" />${!ch?'<button class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold shrink-0">Kiểm tra câu</button>':''}</form>${ch?`<div class="p-2 rounded ${ok?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900'}"><strong>${ok?'Chuẩn xác!':'Đáp án mẫu: '+modelAns}</strong> — ${q.exp}</div>`:''}</div>`;
+              }
+              if (q.type === 'scramble') {
+                const picked = Array.isArray(ans) ? ans : [];
+                const built = picked.map(idx => q.words[idx]).join(' ');
+                const ok = ch && App.matchSentence(built, [q.ans]);
+                return `<div class="p-3.5 rounded-xl border bg-slate-50/60 space-y-2.5 text-xs"><div class="font-semibold"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 mr-1.5">Sắp xếp câu</span>Câu ${qI+1}: ${q.q}</div><div class="min-h-[40px] p-2.5 rounded-lg border bg-white flex flex-wrap gap-1.5 items-center">${picked.length?picked.map((wIdx,pI)=>`<button type="button" ${ch?'disabled':''} onclick="App.removeUGScramble(${qI},${pI})" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white font-semibold">${q.words[wIdx]}</button>`).join(''):'<span class="text-slate-400">Bấm các từ bên dưới để ghép thành câu...</span>'}</div><div class="flex flex-wrap gap-1.5">${q.words.map((w,wIdx)=>{const used=picked.includes(wIdx);return `<button type="button" ${used||ch?'disabled':''} onclick="App.pickUGScramble(${qI},${wIdx})" class="px-2.5 py-1 rounded-md border font-medium ${used?'opacity-35 bg-slate-100':'bg-white hover:border-indigo-400'}">${w}</button>`;}).join('')}</div>${!ch?`<div class="flex gap-2"><button type="button" onclick="App.checkUGScramble(${qI})" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Kiểm tra sắp xếp</button><button type="button" onclick="App.ugState.gAns[${qI}]=[];App.render()" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-semibold">Xếp lại</button></div>`:`<div class="p-2 rounded ${ok?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900'}"><strong>${ok?'Chính xác!':'Câu đúng: '+q.ans}</strong> — ${q.exp}</div>`}</div>`;
+              }
+              if (q.type === 'error') {
+                const ok = ch && App.matchSentence(ans||'', q.ans);
+                const modelAns = Array.isArray(q.ans) ? q.ans[0] : q.ans;
+                return `<div class="p-3.5 rounded-xl border bg-slate-50/60 space-y-2 text-xs"><div class="font-semibold"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 mr-1.5">Sửa lỗi sai</span>Câu ${qI+1}: ${q.q}</div><form onsubmit="App.submitUGError(event,${qI})" class="flex gap-2"><input id="ugerr-${qI}" value="${ans||''}" ${ch?'disabled':''} placeholder="Gõ từ sửa đúng..." class="flex-1 px-3 py-2 rounded-lg border bg-white" />${!ch?'<button class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Kiểm tra</button>':''}</form>${ch?`<div class="p-2 rounded ${ok?'bg-emerald-50 text-emerald-900':'bg-amber-50 text-amber-900'}"><strong>${ok?'Chính xác!':'Từ đúng: '+modelAns}</strong> — ${q.exp}</div>`:''}</div>`;
               }
               return `<div class="p-3.5 rounded-xl border bg-slate-50/60 space-y-2 text-xs"><div class="font-semibold">Câu ${qI+1}: ${q.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.opts.map((o,oI)=>`<button onclick="App.answerUGGrammar(${qI},${oI})" class="text-left px-3 py-2 rounded-lg border ${ch?(oI===q.ans?'bg-emerald-50 border-emerald-400 font-semibold':ans===oI?'bg-rose-50 border-rose-400':'bg-white'):'bg-white hover:border-indigo-300'}">${o}</button>`).join('')}</div>${ch?`<div class="p-2 rounded ${ans===q.ans?'bg-emerald-50':'bg-amber-50'}">${q.exp}</div>`:''}</div>`;
             }).join('')}
@@ -3409,7 +3629,7 @@ const App = {
     const t = UNIFIED_GRAMMAR[this.ugIdx] || UNIFIED_GRAMMAR[0];
     const words = Store.allWords().filter(w => w.band === t.band);
     if (tab === 'grammar') {
-      this.ugCustomQs = QuizGen.generateGrammarSet(t.questions, t.examples);
+      this.ugCustomQs = QuizGen.generateGrammarSet(getTenseEnriched(t).questions, t.examples);
       this.ugState.gAns = {}; this.ugState.gChecked = {};
     } else if (tab === 'read') {
       const v = SkillGen.generateReadingVariant(words, t.title, t.band);
@@ -3432,7 +3652,7 @@ const App = {
   answerUGGrammar(qI, oI) {
     if (this.ugState.gChecked[qI]) return;
     this.ugState.gAns[qI] = oI; this.ugState.gChecked[qI] = true;
-    const t = UNIFIED_GRAMMAR[this.ugIdx], qs = this.ugCustomQs || t.questions, ok = qs[qI].ans === oI;
+    const t = getTenseEnriched(UNIFIED_GRAMMAR[this.ugIdx]), qs = this.ugCustomQs || t.questions, ok = qs[qI].ans === oI;
     Store.data.skillStats.grammar.total++; if (ok) Store.data.skillStats.grammar.right++;
     Store.logActivity({ xp: ok ? 10 : 3, exercises: 1, right: ok ? 1 : 0 });
     this.render();
@@ -3440,7 +3660,59 @@ const App = {
   submitUGFill(e, qI) {
     e.preventDefault(); const val = (document.getElementById(`ugf-${qI}`)?.value||'').trim(); if (!val) return;
     this.ugState.gAns[qI] = val; this.ugState.gChecked[qI] = true;
-    const t = UNIFIED_GRAMMAR[this.ugIdx], qs = this.ugCustomQs || t.questions, ok = val.toLowerCase() === qs[qI].ans.toLowerCase();
+    const t = getTenseEnriched(UNIFIED_GRAMMAR[this.ugIdx]), qs = this.ugCustomQs || t.questions, ok = val.toLowerCase() === qs[qI].ans.toLowerCase();
+    Store.data.skillStats.grammar.total++; if (ok) Store.data.skillStats.grammar.right++;
+    Store.logActivity({ xp: ok ? 12 : 3, exercises: 1, right: ok ? 1 : 0 });
+    this.render();
+  },
+  matchSentence(input, acceptedList) {
+    const norm = str => String(str || '').toLowerCase()
+      .replace(/don't/g, 'do not').replace(/doesn't/g, 'does not').replace(/didn't/g, 'did not')
+      .replace(/haven't/g, 'have not').replace(/hasn't/g, 'has not').replace(/hadn't/g, 'had not')
+      .replace(/won't/g, 'will not').replace(/can't/g, 'cannot').replace(/isn't/g, 'is not').replace(/aren't/g, 'are not')
+      .replace(/i've/g, 'i have').replace(/i'm/g, 'i am').replace(/it's/g, 'it is')
+      .replace(/[.!?,"']/g, ' ').replace(/\s+/g, ' ').trim();
+    const u = norm(input);
+    const list = Array.isArray(acceptedList) ? acceptedList : [acceptedList];
+    return list.some(a => norm(a) === u);
+  },
+  submitUGRewrite(e, qI) {
+    e.preventDefault(); const val = (document.getElementById(`ugrw-${qI}`)?.value||'').trim(); if (!val) return;
+    this.ugState.gAns[qI] = val; this.ugState.gChecked[qI] = true;
+    const t = getTenseEnriched(UNIFIED_GRAMMAR[this.ugIdx]), qs = this.ugCustomQs || t.questions, ok = this.matchSentence(val, qs[qI].ans);
+    Store.data.skillStats.grammar.total++; if (ok) Store.data.skillStats.grammar.right++;
+    Store.logActivity({ xp: ok ? 15 : 4, exercises: 1, right: ok ? 1 : 0 });
+    this.render();
+  },
+  pickUGScramble(qI, wordIdx) {
+    if (this.ugState.gChecked[qI]) return;
+    const cur = Array.isArray(this.ugState.gAns[qI]) ? [...this.ugState.gAns[qI]] : [];
+    if (!cur.includes(wordIdx)) cur.push(wordIdx);
+    this.ugState.gAns[qI] = cur;
+    this.render();
+  },
+  removeUGScramble(qI, posIdx) {
+    if (this.ugState.gChecked[qI]) return;
+    const cur = Array.isArray(this.ugState.gAns[qI]) ? [...this.ugState.gAns[qI]] : [];
+    cur.splice(posIdx, 1);
+    this.ugState.gAns[qI] = cur;
+    this.render();
+  },
+  checkUGScramble(qI) {
+    const t = getTenseEnriched(UNIFIED_GRAMMAR[this.ugIdx]), qs = this.ugCustomQs || t.questions, q = qs[qI];
+    const cur = Array.isArray(this.ugState.gAns[qI]) ? this.ugState.gAns[qI] : [];
+    if (!cur.length) { this.toast('Hãy chọn các từ để ghép thành câu trước khi kiểm tra.'); return; }
+    const built = cur.map(idx => q.words[idx]).join(' ');
+    const ok = this.matchSentence(built, [q.ans]);
+    this.ugState.gChecked[qI] = true;
+    Store.data.skillStats.grammar.total++; if (ok) Store.data.skillStats.grammar.right++;
+    Store.logActivity({ xp: ok ? 15 : 4, exercises: 1, right: ok ? 1 : 0 });
+    this.render();
+  },
+  submitUGError(e, qI) {
+    e.preventDefault(); const val = (document.getElementById(`ugerr-${qI}`)?.value||'').trim(); if (!val) return;
+    this.ugState.gAns[qI] = val; this.ugState.gChecked[qI] = true;
+    const t = getTenseEnriched(UNIFIED_GRAMMAR[this.ugIdx]), qs = this.ugCustomQs || t.questions, ok = this.matchSentence(val, qs[qI].ans);
     Store.data.skillStats.grammar.total++; if (ok) Store.data.skillStats.grammar.right++;
     Store.logActivity({ xp: ok ? 12 : 3, exercises: 1, right: ok ? 1 : 0 });
     this.render();
