@@ -1854,6 +1854,34 @@ const Analyzer = {
   },
   buildChatAIPrompt(type, promptTitle, userText, targetBand) {
     return `Đánh giá bài ${type==='write'?'Viết':'Nói'} trình độ ${targetBand}:\n[ĐỀ BÀI]: ${promptTitle}\n[BÀI LÀM]: ${userText}\nChấm theo chuẩn ${targetBand}, chỉ 2-3 lỗi ngữ pháp, gợi ý từ vựng và viết lại 1 đoạn mẫu.`;
+  },
+  generateAdaptiveStudyPlan(pace = 'auto') {
+    const log = Store.data.dailyLog || {}; let xp=0, ex=0, r=0, wr=0; for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); const row=log[d.toISOString().slice(0,10)]||{xp:0,exercises:0,right:0,wordsReviewed:0}; xp+=row.xp; ex+=row.exercises; r+=row.right; wr+=row.wordsReviewed; } const week = { xp, ex, wr, acc: ex?Math.round((r/ex)*100):0 };
+    const dueCount = Store.getDueWords().length;
+    const unkCount = (Store.data.unknownWords || []).length;
+    const band = Store.data.band || 'A1';
+    const effectivePace = pace === 'auto'
+      ? (week.acc < 60 && week.ex >= 3 ? 'slow' : week.acc >= 85 && week.ex >= 5 ? 'fast' : 'balanced')
+      : pace;
+    const paceLabels = {
+      slow: 'Nhịp chậm lại · Củng cố nền tảng & từ vựng hay quên',
+      balanced: 'Nhịp vừa sức · Giữ đều 20 phút mỗi ngày',
+      fast: 'Nhịp tăng tốc · Mở rộng Đọc – Nghe – Viết thực chiến'
+    };
+    const adviceMap = {
+      slow: `Tỷ lệ đúng tuần này là ${week.acc}% và có ${unkCount} từ cần ôn lại. Hãy ưu tiên ôn từ vựng đến hạn và làm lại các câu Ngữ pháp nền tảng ở trình độ ${band}.`,
+      balanced: `Bạn đang giữ nhịp ổn định ở trình độ ${band} (${week.ex} bài, ${week.acc}% chính xác). Hãy duy trì 1 lượt ôn SRS, 1 bài Đọc/Nghe và 1 đoạn Viết ngắn.`,
+      fast: `Phong độ rất tốt (${week.acc}% chính xác)! Bạn có thể tăng thử thách với bài Nghe chép chính tả và tự viết đoạn dài hơn ở trình độ ${band}.`
+    };
+    return {
+      paceLabel: paceLabels[effectivePace],
+      advice: adviceMap[effectivePace],
+      steps: [
+        { label: `1. Ôn ${dueCount} từ đến hạn`, desc: unkCount ? `Ưu tiên ${unkCount} từ bạn đã đánh dấu chưa thuộc.` : 'Ôn nhanh theo chu kỳ SRS để nhớ lâu.', route: 'vocab', btn: 'Mở Từ vựng SRS' },
+        { label: '2. Đọc hiểu & Nghe chép', desc: `Luyện đúng trình độ ${band} với bản dịch và so khớp chính tả.`, route: 'read', btn: 'Vào Luyện Đọc' },
+        { label: '3. Viết & Nói phản xạ', desc: 'Viết 3–5 câu theo gợi ý hoặc thu âm luyện nói 30 giây.', route: 'write', btn: 'Mở Luyện Viết' }
+      ]
+    };
   }
 };
 
@@ -2832,6 +2860,88 @@ const App = {
       AudioEngine.speak(this.speakState.transcript, null);
     } else {
       this.toast('Bạn chưa ghi âm hoặc nhập câu nói nào.');
+    }
+  },
+  toggleSpeakRecording() {
+    if (this.speakState.recording) {
+      this.speakState.recording = false;
+      try { if (this._mediaRecorder && this._mediaRecorder.state !== 'inactive') this._mediaRecorder.stop(); } catch {}
+      try { if (this._speechRec) this._speechRec.stop(); } catch {}
+      this.render();
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!navigator.mediaDevices?.getUserMedia && !SR) {
+      this.toast('Trình duyệt chưa hỗ trợ thu âm trực tiếp. Bạn có thể gõ câu trả lời vào ô bên dưới.');
+      return;
+    }
+    this.speakState.recording = true;
+    this.speakState.audioUrl = null;
+    this.render();
+    if (navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined') {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        const chunks = [];
+        const mr = new MediaRecorder(stream);
+        this._mediaRecorder = mr;
+        mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        mr.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (chunks.length) {
+            const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+            this.speakState.audioUrl = URL.createObjectURL(blob);
+          }
+          this.speakState.recording = false;
+          this.render();
+        };
+        mr.start();
+      }).catch(() => {
+        this.speakState.recording = false;
+        this.toast('Không truy cập được micro. Hãy cấp quyền micro hoặc tự gõ câu trả lời.');
+        this.render();
+      });
+    }
+    if (SR) {
+      try {
+        const rec = new SR();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        rec.continuous = true;
+        this._speechRec = rec;
+        rec.onresult = ev => {
+          const text = Array.from(ev.results).map(r => r[0]?.transcript || '').join(' ').trim();
+          if (text) {
+            this.speakState.transcript = text;
+            ['speak-transcript', 'tense-speak-in', 'g-speak-in', 'ug-speak-in', 'ielts-s-in'].forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.value = text;
+            });
+          }
+        };
+        rec.onerror = () => {};
+        rec.start();
+      } catch {}
+    }
+  },
+  copyAIPlanPrompt() {
+    const log = Store.data.dailyLog || {}; let xp=0, ex=0, r=0, wr=0; for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); const row=log[d.toISOString().slice(0,10)]||{xp:0,exercises:0,right:0,wordsReviewed:0}; xp+=row.xp; ex+=row.exercises; r+=row.right; wr+=row.wordsReviewed; } const act = { xp, ex, wr, acc: ex?Math.round((r/ex)*100):0 };
+    const prompt = `Tôi đang học tiếng Anh trình độ ${Store.data.band} trên web Học tiếng anh mỗi ngày.\n- Tuần qua: ${act.ex} bài, ${act.acc}% chính xác, ${act.xp} XP, ${act.wr} từ đã ôn.\n- Từ chưa thuộc: ${(Store.data.unknownWords||[]).length} từ.\nHãy đề xuất giúp tôi kế hoạch học 7 ngày tới (mỗi ngày 20 phút).`;
+    navigator.clipboard?.writeText(prompt).then(() => this.toast('Đã sao chép báo cáo gửi AI Chat!')).catch(() => this.toast('Hãy sao chép thủ công hoặc dùng trình duyệt hỗ trợ clipboard.'));
+  },
+  exportProfileJSON() {
+    try {
+      const payload = JSON.stringify(Store.data, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hoc-tieng-anh-${Store.data.band || 'backup'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.toast('Đã tải file sao lưu tiến độ (.json)!');
+    } catch {
+      this.toast('Không thể xuất file sao lưu trên trình duyệt này.');
     }
   },
   runSpeaking() {
