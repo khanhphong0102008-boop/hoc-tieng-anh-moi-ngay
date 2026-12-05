@@ -1313,6 +1313,12 @@ const Store = {
     const lbl = document.getElementById('theme-toggle-lbl');
     if (lbl) lbl.textContent = isDark ? 'Chế độ Sáng' : 'Chế độ Tối';
   },
+  toggleAccent() {
+    AudioEngine.accent = AudioEngine.accent === 'en-US' ? 'en-GB' : 'en-US';
+    this.toast('Đã đổi sang giọng ' + (AudioEngine.accent === 'en-US' ? 'Mỹ (dễ nghe)' : 'Anh'));
+    this.render();
+  },
+
   toggleTheme() {
     const isDark = !document.body.classList.contains('dark-mode');
     document.body.classList.toggle('dark-mode', isDark);
@@ -1478,21 +1484,73 @@ const Store = {
 };
 
 const AudioEngine = {
-  speak(text, rate = 1.0) {
-    if (!('speechSynthesis' in window)) return;
+  _timer: null,
+  _stopped: false,
+  accent: 'en-US', // 'en-US' (rõ, dễ nghe) | 'en-GB'
+
+  defaultRateForBand(band) {
+    return { A1: 0.6, A2: 0.7, B1: 0.85, B2: 0.95, C1: 1.0, C2: 1.0 }[band] || 0.65;
+  },
+
+  pickBestVoice(langPref) {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = window.speechSynthesis.getVoices() || [];
+    const target = langPref || this.accent || 'en-US';
+    const preferredNames = [
+      'Google US English', 'Samantha', 'Microsoft Jenny', 'Microsoft Aria', 'Microsoft Guy',
+      'Karen', 'Daniel', 'Google UK English Female', 'Alex', 'Victoria'
+    ];
+    for (const name of preferredNames) {
+      const hit = vs.find(v => v.name.includes(name) && (target === 'en-US' ? !v.lang.includes('GB') : true));
+      if (hit) return hit;
+    }
+    return vs.find(v => v.lang.toLowerCase().startsWith(target.toLowerCase()))
+      || vs.find(v => v.lang.toLowerCase().startsWith('en'))
+      || null;
+  },
+
+  speak(text, rate = null) {
+    if (!('speechSynthesis' in window)) {
+      App.toast('Trình duyệt chưa hỗ trợ phát âm TTS.');
+      return;
+    }
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = rate;
-      const ev = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('en'));
-      if (ev) u.voice = ev;
-      window.speechSynthesis.speak(u);
+      this.stop();
+      this._stopped = false;
+      const band = (typeof App !== 'undefined' && App.selectedBand) ? App.selectedBand : 'A1';
+      const useRate = rate !== null ? rate : this.defaultRateForBand(band);
+      const voice = this.pickBestVoice(this.accent);
+      // Split into sentences so there is a clear natural pause between sentences (crucial for A1-A2!)
+      const sentences = String(text || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+      const queue = sentences.length ? sentences : [String(text || '')];
+      const pauseMs = useRate <= 0.65 ? 650 : useRate <= 0.8 ? 450 : 280;
+
+      const speakNext = (idx) => {
+        if (this._stopped || idx >= queue.length) return;
+        const u = new SpeechSynthesisUtterance(queue[idx]);
+        u.lang = voice?.lang || this.accent || 'en-US';
+        u.rate = useRate;
+        u.pitch = 1.0;
+        if (voice) u.voice = voice;
+        u.onend = () => {
+          if (!this._stopped && idx + 1 < queue.length) {
+            this._timer = setTimeout(() => speakNext(idx + 1), pauseMs);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      };
+      speakNext(0);
     } catch {}
   },
-  stop() { if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch {} }
+
+  stop() {
+    this._stopped = true;
+    clearTimeout(this._timer);
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+  }
 };
-
-
-// Dynamic Unlimited Exercise Generator for Grammar, Tenses & Vocab Topics
 
 const SkillGen = {
   pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; },
@@ -1749,7 +1807,7 @@ const App = {
   grammarIdx: 0,
   grammarState: { answers: {}, checked: {} },
   readState: { simplify: false, conn: false, showVi: false, answers: {}, checked: false, evidenceIdx: null },
-  listenState: { rate: 0.85, dictInputs: {}, dictResults: {}, qAnswers: {}, qChecked: false },
+  listenState: { rate: 0.6, dictInputs: {}, dictResults: {}, qAnswers: {}, qChecked: false },
   writeState: { analysis: null },
   speakState: { recording: false, transcript: '', analysis: null, mediaRecorder: null, audioUrl: null, recognition: null },
   reportTab: 'day',
@@ -1780,6 +1838,12 @@ const App = {
     const lbl = document.getElementById('theme-toggle-lbl');
     if (lbl) lbl.textContent = isDark ? 'Chế độ Sáng' : 'Chế độ Tối';
   },
+  toggleAccent() {
+    AudioEngine.accent = AudioEngine.accent === 'en-US' ? 'en-GB' : 'en-US';
+    this.toast('Đã đổi sang giọng ' + (AudioEngine.accent === 'en-US' ? 'Mỹ (dễ nghe)' : 'Anh'));
+    this.render();
+  },
+
   toggleTheme() {
     const isDark = !document.body.classList.contains('dark-mode');
     document.body.classList.toggle('dark-mode', isDark);
@@ -1792,6 +1856,7 @@ const App = {
   init() {
     Store.init();
     this.selectedBand = Store.data.band || 'A1';
+    this.listenState.rate = AudioEngine.defaultRateForBand(this.selectedBand);
     this.activeTopicId = ALL_TOPICS.find(t => t.band === this.selectedBand)?.id || 'a1-t1';
     window.addEventListener('hashchange', () => { const h = (location.hash || '#dashboard').slice(1); if (h && h !== this.route) { this.route = h; this.render(); } });
     const ih = (location.hash || '#dashboard').slice(1); if (ih) this.route = ih;
@@ -1855,7 +1920,7 @@ const App = {
     this.tenseState = { gAns: {}, gChecked: {}, rAns: {}, rChecked: false, dictIn: {}, dictRes: {}, wRes: null, sRes: null };
     this.grammarState = { answers: {}, checked: {} };
     this.grammarSkillState = { rAns: {}, rChecked: false, dictIn: {}, dictRes: {}, wRes: null, sRes: null };
-    this.listenState.rate = (b === 'A1' || b === 'A2') ? 0.85 : 1.0;
+    this.listenState.rate = AudioEngine.defaultRateForBand(b);
     this.render();
   },
 
@@ -2244,7 +2309,7 @@ const App = {
       <div class="max-w-xl mx-auto bg-white rounded-2xl border p-6 space-y-4 text-center">
         <h2 class="font-bold text-sm">Nghe phát âm &amp; Gõ lại chính tả</h2>
         <div class="text-lg font-bold text-indigo-700">${w.vi}</div>
-        <button onclick="AudioEngine.speak('${w.w.replace(/'/g,"\\'")}', 0.85)" class="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe phát âm</button>
+        <button onclick="AudioEngine.speak('${w.w.replace(/'/g,"\\'")}', null)" class="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe phát âm</button>
         <form onsubmit="App.checkSpellDrill(event)" class="space-y-3">
           <input id="spell-drill-in" autocomplete="off" value="${s.input}" placeholder="Gõ chính xác từ tiếng Anh (${w.w.length} chữ cái)..." class="w-full px-4 py-3 rounded-xl border text-center font-semibold" />
           <div class="flex gap-2 justify-center">
@@ -2424,7 +2489,7 @@ const App = {
         <div class="space-y-4">
           <div class="flex justify-between items-center text-xs">
             <span class="text-slate-500">Bấm vào từ bất kỳ để tra hoặc lưu từ chưa biết</span>
-            <button onclick="AudioEngine.speak('${activeMod.readText.replace(/'/g,"\\'")}', 0.85)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nghe bài đọc</button>
+            <button onclick="AudioEngine.speak('${activeMod.readText.replace(/'/g,"\\'")}', null)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nghe bài đọc</button>
           </div>
           <div class="p-4 rounded-xl bg-slate-50 border text-sm leading-8">${this.wrapClickableWords(activeMod.readText)}</div>
           ${activeMod.readQs.map((q, qI) => `
@@ -2439,10 +2504,10 @@ const App = {
     } else if (this.grammarSubTab === 'listen') {
       tabBody = `
         <div class="space-y-4 text-xs">
-          <button onclick="AudioEngine.speak('${activeMod.listenText.replace(/'/g,"\\'")}', 0.85)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Nghe mẫu câu &amp; hướng dẫn</button>
+          <button onclick="AudioEngine.speak('${activeMod.listenText.replace(/'/g,"\\'")}', null)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Nghe mẫu câu &amp; hướng dẫn</button>
           ${activeMod.dictSents.map((s, idx) => {
             const res = gs.dictRes[idx];
-            return `<div class="p-3.5 rounded-xl border bg-slate-50/50 space-y-2"><div class="flex justify-between"><strong>Câu ${idx+1}</strong><button onclick="AudioEngine.speak('${s.replace(/'/g,"\\'")}', 0.85)" class="text-indigo-600 font-semibold">Nghe câu ${idx+1}</button></div><textarea id="gdin-${idx}" rows="2" class="w-full p-2 rounded-lg border bg-white">${gs.dictIn[idx]||''}</textarea><div class="flex justify-between"><button onclick="App.checkGrammarDict(${idx},'${s.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Chấm chính tả</button>${res?`<span class="font-bold">${res.accuracy}%</span>`:''}</div>${res?`<div class="p-2 bg-white rounded border">${res.html}</div>`:''}</div>`;
+            return `<div class="p-3.5 rounded-xl border bg-slate-50/50 space-y-2"><div class="flex justify-between"><strong>Câu ${idx+1}</strong><button onclick="AudioEngine.speak('${s.replace(/'/g,"\\'")}', null)" class="text-indigo-600 font-semibold">Nghe câu ${idx+1}</button></div><textarea id="gdin-${idx}" rows="2" class="w-full p-2 rounded-lg border bg-white">${gs.dictIn[idx]||''}</textarea><div class="flex justify-between"><button onclick="App.checkGrammarDict(${idx},'${s.replace(/'/g,"\\'")}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Chấm chính tả</button>${res?`<span class="font-bold">${res.accuracy}%</span>`:''}</div>${res?`<div class="p-2 bg-white rounded border">${res.html}</div>`:''}</div>`;
           }).join('')}
         </div>
       `;
@@ -2463,7 +2528,7 @@ const App = {
           <textarea id="gspeak-in" oninput="App.speakState.transcript=this.value" rows="3" placeholder="Nhập hoặc thu âm câu nói..." class="w-full p-3 rounded-xl border text-sm">${this.speakState.transcript}</textarea>
           <div class="flex gap-2">
             <button onclick="App.toggleSpeakRecording()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Thu âm (Mic)</button>
-            <button onclick="AudioEngine.speak('${activeMod.modelSent.replace(/'/g,"\\'")}', 0.85)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe câu mẫu</button>
+            <button onclick="AudioEngine.speak('${activeMod.modelSent.replace(/'/g,"\\'")}', null)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe câu mẫu</button>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 border"><strong>Câu mẫu nói theo:</strong> ${this.wrapClickableWords(activeMod.modelSent)}</div>
         </div>
@@ -2552,7 +2617,7 @@ const App = {
           <button onclick="App.readState.simplify=!App.readState.simplify;App.render()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${this.readState.simplify?'bg-amber-500 text-white':'bg-slate-50'}">Step 1: Simplify (Lọc S–V–O)</button>
           <button onclick="App.readState.conn=!App.readState.conn;App.render()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${this.readState.conn?'bg-indigo-600 text-white':'bg-slate-50'}">Step 2: Read Connection</button>
           <button onclick="App.readState.showVi=!App.readState.showVi;App.render()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${this.readState.showVi?'bg-indigo-600 text-white':'bg-white'}">${this.readState.showVi?'Ẩn bản dịch':'Xem dịch tiếng Việt'}</button>
-          <button onclick="AudioEngine.speak('${u.readSegments.map(s=>s.core+' '+s.mod).join(' ').replace(/'/g,"\\'")}', 0.85)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700">Nghe bài đọc</button>
+          <button onclick="AudioEngine.speak('${u.readSegments.map(s=>s.core+' '+s.mod).join(' ').replace(/'/g,"\\'")}', null)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700">Nghe bài đọc</button>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl border p-6 space-y-4">
@@ -2596,7 +2661,7 @@ const App = {
         </div>
         <div class="bg-white rounded-2xl border p-4 flex flex-wrap justify-between gap-3">
           <div class="flex gap-2"><button onclick="AudioEngine.speak('${u.listenText.replace(/'/g,"\\'")}', App.listenState.rate)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Nghe toàn bài (${this.listenState.rate}x)</button><button onclick="App.regenSkill('listen')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo bài nghe mới</button></div>
-          <div class="flex gap-1.5 text-xs">${[0.75,0.85,1.0,1.15].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs"><button onclick="App.toggleAccent()" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">${AudioEngine.accent==='en-US'?'Giọng Mỹ (Rõ)':'Giọng Anh'}</button>${[0.5,0.6,0.7,0.85,1.0].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl border p-5 space-y-4">
@@ -2650,7 +2715,7 @@ const App = {
 
   viewSpeaking() {
     const unit = this.getCurrentUnit(), u = getTopicLesson(unit), a = this.speakState.analysis;
-    return `<div class="space-y-4"><h1 class="text-xl font-extrabold">Luyện Nói · ${unit.grp?unit.topic:unit.titleVi}</h1><div class="bg-white rounded-2xl border p-5 space-y-3"><p class="text-sm font-semibold">${this.skillCustomSpeak || u.speakPrompt}</p><textarea id="speak-transcript" oninput="App.speakState.transcript=this.value" rows="4" placeholder="Nhập hoặc thu âm câu nói..." class="w-full p-3 rounded-xl border text-sm">${this.speakState.transcript}</textarea><div class="flex gap-2"><button onclick="App.runSpeaking()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Phân tích</button><button onclick="App.regenSkill('speak')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo câu hỏi nói mới</button><button onclick="App.copyPrompt('speak')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Copy Prompt AI Chat</button><button onclick="AudioEngine.speak('${u.modelBasic.replace(/'/g,"\\'")}', 0.85)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe câu mẫu</button></div>${a?`<div class="text-xs font-bold text-rose-700">${a.estLabel} · ${a.wc} từ</div>`:''}</div></div>`;
+    return `<div class="space-y-4"><h1 class="text-xl font-extrabold">Luyện Nói · ${unit.grp?unit.topic:unit.titleVi}</h1><div class="bg-white rounded-2xl border p-5 space-y-3"><p class="text-sm font-semibold">${this.skillCustomSpeak || u.speakPrompt}</p><textarea id="speak-transcript" oninput="App.speakState.transcript=this.value" rows="4" placeholder="Nhập hoặc thu âm câu nói..." class="w-full p-3 rounded-xl border text-sm">${this.speakState.transcript}</textarea><div class="flex gap-2"><button onclick="App.runSpeaking()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Phân tích</button><button onclick="App.regenSkill('speak')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo câu hỏi nói mới</button><button onclick="App.copyPrompt('speak')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Copy Prompt AI Chat</button><button onclick="AudioEngine.speak('${u.modelBasic.replace(/'/g,"\\'")}', null)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe câu mẫu</button></div>${a?`<div class="text-xs font-bold text-rose-700">${a.estLabel} · ${a.wc} từ</div>`:''}</div></div>`;
   },
   runSpeaking() {
     const val = document.getElementById('speak-transcript')?.value || ''; if (!val.trim()) return;
@@ -2895,7 +2960,7 @@ const App = {
       <div class="space-y-3 text-xs">
         <div class="flex justify-between items-center">
           <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${obj.band} · ${obj.pos}</span>
-          <button onclick="AudioEngine.speak('${obj.w.replace(/'/g,"\\'")}', 0.85)" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nghe phát âm</button>
+          <button onclick="AudioEngine.speak('${obj.w.replace(/'/g,"\\'")}', null)" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nghe phát âm</button>
         </div>
         <div id="dict-tr-status" class="text-[11px] text-slate-500">${statusText}</div>
         <div>
@@ -3000,7 +3065,7 @@ const App = {
             <button onclick="App.quickMarkUnknown=!App.quickMarkUnknown;App.render()" class="px-3 py-1.5 rounded-lg font-semibold border ${this.quickMarkUnknown?'bg-amber-500 text-white border-amber-500':'bg-white'}">${this.quickMarkUnknown?'Đang bật: Bấm = Lưu từ chưa biết':'+ Đánh dấu từ chưa biết'}</button>
             <div class="flex gap-2">
               <button onclick="App.regenUG('read')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Tạo bài đọc mới</button>
-              <button onclick="AudioEngine.speak('${rText.replace(/'/g,"\\'")}', 0.85)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nghe bài đọc</button>
+              <button onclick="AudioEngine.speak('${rText.replace(/'/g,"\\'")}', null)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">Nghe bài đọc</button>
             </div>
           </div>
           <div class="p-4 rounded-xl bg-slate-50 border text-sm leading-8">${this.wrapClickableWords(rText)}</div>
@@ -3024,7 +3089,7 @@ const App = {
               <button onclick="AudioEngine.speak('${lText.replace(/'/g,"\\'")}', App.listenState.rate)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Nghe bài (${this.listenState.rate}x)</button>
               <button onclick="App.regenUG('listen')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Tạo bài nghe mới</button>
             </div>
-            <div class="flex gap-1">${[0.75,0.85,1.0].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
+            <div class="flex gap-1">${[0.5,0.6,0.7,0.85,1.0].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
           </div>
           ${dSents.map((s, idx) => {
             const res = st.dictRes[idx];
@@ -3065,7 +3130,7 @@ const App = {
             <button onclick="App.toggleSpeakRecording()" class="px-4 py-2 rounded-xl ${this.speakState.recording?'bg-rose-600':'bg-indigo-600'} text-white font-semibold">${this.speakState.recording?'Dừng thu âm':'Thu âm (Mic)'}</button>
             <button onclick="App.checkUGSpeak()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Phân tích câu nói</button>
             <button onclick="App.regenUG('speak')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Tạo câu hỏi nói mới</button>
-            <button onclick="AudioEngine.speak('${t.speakModel.replace(/'/g,"\\'")}', 0.85)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe câu mẫu</button>
+            <button onclick="AudioEngine.speak('${t.speakModel.replace(/'/g,"\\'")}', null)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe câu mẫu</button>
           </div>
           ${st.sRes ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-semibold">${st.sRes}</div>` : ''}
           <div class="p-3.5 rounded-xl bg-slate-50 border space-y-1"><strong>Câu mẫu để nói theo:</strong><p>${this.wrapClickableWords(t.speakModel)}</p></div>
@@ -3248,7 +3313,7 @@ const App = {
             <div class="flex gap-2">
               <button onclick="App.quickMarkUnknown=!App.quickMarkUnknown;App.render()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${this.quickMarkUnknown?'bg-amber-500 text-white border-amber-500':'bg-white'}">${this.quickMarkUnknown?'Đang bật: Bấm = Lưu từ chưa biết':'+ Đánh dấu từ chưa biết'}</button>
               <button onclick="App.regenTenseTab('read')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Tạo bài đọc mới</button>
-              <button onclick="AudioEngine.speak('${(this.tenseCustomRead?.text || t.readText).replace(/'/g,"\\'")}', 0.85)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe bài đọc</button>
+              <button onclick="AudioEngine.speak('${(this.tenseCustomRead?.text || t.readText).replace(/'/g,"\\'")}', null)" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Nghe bài đọc</button>
             </div>
           </div>
           <div class="p-4 rounded-xl bg-slate-50 border text-sm leading-8">${this.wrapClickableWords(this.tenseCustomRead?.text || t.readText)}</div>
@@ -3266,7 +3331,7 @@ const App = {
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex gap-2"><button onclick="AudioEngine.speak('${(this.tenseCustomListen?.listenText || t.listenText).replace(/'/g,"\\'")}', App.listenState.rate)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Nghe bài (${this.listenState.rate}x)</button><button onclick="App.regenTenseTab('listen')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tạo bài nghe mới</button></div>
-            <div class="flex gap-1 text-xs">${[0.75,0.85,1.0].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
+            <div class="flex gap-1 text-xs">${[0.5,0.6,0.7,0.85,1.0].map(r=>`<button onclick="App.listenState.rate=${r};App.render()" class="px-2.5 py-1 rounded-lg font-semibold ${this.listenState.rate===r?'bg-indigo-600 text-white':'bg-slate-100'}">${r}x</button>`).join('')}</div>
           </div>
           ${(this.tenseCustomListen?.dictationSentences || t.dictSents).map((s, idx) => {
             const res = st.dictRes[idx];
@@ -3305,7 +3370,7 @@ const App = {
             <button onclick="App.toggleSpeakRecording()" class="px-4 py-2 rounded-xl ${this.speakState.recording?'bg-rose-600':'bg-indigo-600'} text-white font-semibold">${this.speakState.recording?'Dừng thu âm':'Thu âm (Mic)'}</button>
             <button onclick="App.checkTenseSpeak()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Phân tích câu nói</button>
             <button onclick="App.regenTenseTab('speak')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Tạo câu hỏi nói mới</button>
-            <button onclick="AudioEngine.speak('${t.speakModel.replace(/'/g,"\\'")}', 0.85)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe câu mẫu</button>
+            <button onclick="AudioEngine.speak('${t.speakModel.replace(/'/g,"\\'")}', null)" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Nghe câu mẫu</button>
           </div>
           ${st.sRes ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-semibold">${st.sRes}</div>` : ''}
           <div class="p-3.5 rounded-xl bg-slate-50 border space-y-1"><strong>Câu mẫu để nói theo:</strong><p>${this.wrapClickableWords(t.speakModel)}</p></div>
